@@ -1,40 +1,16 @@
-/* Manuk & Nayomi personalised invitation PREVIEW.
- * Public static demo only. These guests and PINs are entirely fictitious.
- * PINs below ARE NOT AUTHENTICATION. Never add actual guests or private codes
- * to this file. Real invites need a server-verified token/PIN, throttling,
- * private invite and RSVP storage, and authorised spreadsheet export.
- * This preview does not send, save, track, or store any RSVP information.
- */
 (() => {
   "use strict";
 
-  const samples = Object.freeze({
-    "0327701": {
-      id: "demo-individual",
-      title: "Fiona",
-      label: "Fiona Ellis",
-      adults: ["Fiona Ellis"],
-      children: []
-    },
-    "0327702": {
-      id: "demo-couple",
-      title: "Alex & Jamie",
-      label: "Alex & Jamie Morgan",
-      adults: ["Alex Morgan", "Jamie Morgan"],
-      children: []
-    },
-    "0327703": {
-      id: "demo-family",
-      title: "Jordan, Casey & family",
-      label: "The Lee Family",
-      adults: ["Jordan Lee", "Casey Lee"],
-      children: [
-        { name: "Avery Lee", age: 8 },
-        { name: "Quinn Lee", age: 5 }
-      ]
-    }
-  });
-
+  const endpoint = "https://script.google.com/macros/s/AKfycbztgWe1iPPPooa5PSJQn09jdmrsrkhnb9cR1yELO3FoIdyMxsqyamTceugQFzEmbVUFAA/exec";
+  async function request(payload) {
+    const response = await fetch(endpoint, { method: "POST", credentials: "omit",
+      body: JSON.stringify(payload) });
+    if (!response.ok) throw Error("Please try again or contact Manuk or Nayomi.");
+    const result = await response.json();
+    if (!result.ok) throw Error(result.error || "Please try again.");
+    return result;
+  }
+  let activePin = "";
   const $ = (id) => document.getElementById(id);
   const gate = $("invite-gate");
   const pinForm = $("invite-pin-form");
@@ -53,7 +29,7 @@
   const choicesBox = $("invited-people-choices");
   const attendeesBox = $("invite-attendees");
   const rsvpForm = $("wedding-rsvp");
-  const previewButton = $("preview-rsvp");
+  const previewButton = $("rsvp-submit");
   const previewResult = $("rsvp-preview-result");
   const guestName = $("guest-name");
   const guestList = $("guest-list");
@@ -108,6 +84,8 @@
     pinForm.reset();
     pinError.textContent = "";
     activeInvitation = null;
+    activePin = "";
+    rsvpForm.reset();
     ribbon.hidden = true;
     rsvpNote.hidden = true;
     attendeesBox.hidden = true;
@@ -127,15 +105,25 @@
     requestAnimationFrame(() => pinInput.focus());
   }
 
-  function readPin(raw) {
+  async function readPin(raw) {
     const pin = String(raw || "").replace(/\D/g, "").slice(0, 7);
     pinInput.value = pin;
-    const invitation = samples[pin];
-    if (!invitation) {
-      pinError.textContent = "We couldn't find that sample PIN. Please try one of the three example codes below.";
+    const button = pinForm.querySelector("button[type=submit]");
+    if (button.disabled) return;
+    button.disabled = true;
+    pinInput.readOnly = true;
+    pinError.textContent = "Opening your invitation…";
+    let invitation;
+    try {
+      invitation = (await request({action:"lookup", pin})).invitation;
+      activePin = pin;
+    } catch (error) {
+      pinError.textContent = error.message;
       pinInput.setAttribute("aria-invalid", "true");
-      pinInput.focus();
       return;
+    } finally {
+      button.disabled = false;
+      pinInput.readOnly = false;
     }
     pinInput.removeAttribute("aria-invalid");
     pinError.textContent = "";
@@ -164,9 +152,7 @@
     pinInput.removeAttribute("aria-invalid");
   });
 
-  for (const btn of document.querySelectorAll("[data-demo-pin]")) {
-    btn.addEventListener("click", () => readPin(btn.dataset.demoPin));
-  }
+
 
   function buildChoice(personName, type, index) {
     const label = document.createElement("label");
@@ -218,7 +204,7 @@
       }
       if (childAgeInputs[i]) {
         // Sample ages are illustrative and can be edited to try the form.
-        childAgeInputs[i].value = String(child.age);
+        childAgeInputs[i].value = child.age ?? "";
       }
     });
     attendeesBox.hidden = attending !== "yes";
@@ -233,9 +219,7 @@
     ];
     invitationTitle.textContent = "Welcome, " + activeInvitation.title + "!";
     invitationMembers.textContent = "Included on your invitation: " + party.join(", ");
-    rsvpNote.textContent = "Personalised RSVP preview for " + activeInvitation.label + ". " +
-      "Only the people listed on this fictional invitation can be selected. " +
-      "Nothing you enter is sent or saved.";
+    rsvpNote.textContent = "RSVP for " + activeInvitation.label + ".";
     choicesBox.replaceChildren();
     activeInvitation.adults.forEach((name, i) => choicesBox.append(buildChoice(name, "adult", i)));
     activeInvitation.children.forEach((child, i) => choicesBox.append(buildChoice(child.name, "child", i)));
@@ -284,47 +268,40 @@
     });
   });
 
-  // Preview only, computed in memory. This does not create a real RSVP.
-  previewButton.addEventListener("click", () => {
-    if (!activeInvitation) return;
-    const answer = rsvpForm.querySelector('input[name="attending"]:checked')?.value;
-    previewResult.replaceChildren();
-
-    if (!answer) {
-      previewResult.hidden = false;
-      previewResult.textContent = "Choose whether you can attend first.";
-      return;
-    }
-
+  rsvpForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!activePin || previewButton.disabled) return;
+    const data = new FormData(rsvpForm);
+    const attending = data.get("attending");
     const selected = getSelectedMembers();
-    if (answer === "yes" && !selected.adults.length && !selected.children.length) {
-      previewResult.hidden = false;
-      previewResult.textContent = "Please select at least one person who can attend.";
+    const names = attending === "yes" ? [...selected.adults, ...selected.children.map(c => c.name)] : [];
+    previewResult.hidden = false;
+    if (attending === "yes" && !names.length) {
+      previewResult.textContent = "Select the guests attending.";
       return;
     }
-
-    const title = document.createElement("strong");
-    title.textContent = "Your RSVP preview";
-    const lines = [
-      "Invitation: " + activeInvitation.label,
-      "Response: " + (answer === "yes" ? "Attending" : "Unable to attend"),
-      "Adults attending: " + (answer === "yes" ? selected.adults.join(", ") || "None" : "None"),
-      "Children attending: " + (answer === "yes"
-        ? selected.children.map(x => x.name).join(", ") || "None"
-        : "None"),
-      "This is a demonstration only. No response has been saved or submitted."
-    ];
-    const list = document.createElement("div");
-    for (const line of lines) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      list.append(p);
+    guestList.required = false;
+    if (!rsvpForm.reportValidity()) return;
+    const childAges = {};
+    if (attending === "yes") selected.children.forEach((child,i) => {
+      const age = data.get("child_" + (i+1) + "_age");
+      if (age) childAges[child.name] = age;
+    });
+    const payload = {action:"rsvp", pin:activePin, attending, names, childAges};
+    for (const key of ["dietary_requirements","allergies","accessibility_requirements","song_request","message"])
+      payload[key] = data.get(key) || "";
+    previewButton.disabled = true;
+    switchButton.disabled = true;
+    previewResult.textContent = "Sending your RSVP…";
+    try {
+      const result = await request(payload);
+      if (!result.saved) throw Error("Your RSVP could not be confirmed.");
+      previewResult.textContent = "Thank you! Your RSVP has been saved.";
+    } catch (error) {
+      previewResult.textContent = error.message + " Your RSVP has not been confirmed.";
+    } finally {
+      previewButton.disabled = false;
+      switchButton.disabled = false;
     }
-    previewResult.append(title, list);
-    previewResult.hidden = false;
-    previewResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
-
-  // Sample data never leaves this browser. Reloading intentionally resets
-  // the preview; real guest lookups require server-side authentication.
 })();
