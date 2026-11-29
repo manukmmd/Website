@@ -196,7 +196,7 @@ details[open] summary span{transform:rotate(45deg)}
 :root{
   --navy:#10223a;
   --deep:#0d1c30;
-  --gold:#71562c;
+  --gold:var(--foil-gold);
   --gold-light:#d6b675;
   --cream:#fbf3eb;
   --ivory:#fff9f2;
@@ -207,7 +207,7 @@ body{background:var(--ivory)}
 .topbar .brand-mark{font:italic 400 clamp(21px,4.6vw,29px)/1.15 var(--serif);letter-spacing:-.035em;white-space:nowrap}
 .topbar .brand-mark em{font-weight:400;color:#b57d36;letter-spacing:-.03em;padding:0 2px}
 .topbar .nav-links a{font-size:11px;letter-spacing:.06em;color:#142338}
-.topbar .nav-links a:hover{color:#9b6b35}
+.topbar .nav-links a:hover{color:var(--foil-gold)}
 .nav-mobile-actions{display:flex;align-items:center;gap:12px}
 .nav-rsvp{border:1px solid #b58b51;background:transparent;color:#16243a;padding:8px 13px;font-size:11px;letter-spacing:.08em}
 .mobile-menu{position:relative;display:block}
@@ -272,7 +272,7 @@ body{background:var(--ivory)}
 }
 .welcome .narrow{position:relative;z-index:1}
 .welcome h2{color:#152740}
-.welcome .signature{color:#a96c36}
+.welcome .signature{color:var(--foil-gold)}
 .day-summary{
   background:#11263e;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   padding:28px 15px;gap:0;color:#f7f5f0
@@ -541,7 +541,7 @@ body.invitation-preview-locked{overflow:hidden}
 /* Yellow gold on navy, deep gold on ivory. */
 :root {
   --foil-gold: #d6b675;
-  --antique-gold: #71562c;
+  --antique-gold: var(--foil-gold);
   --gold-edge: #ad8c50;
 }
 .topbar, .quick-links, .personal-invitation, .day-summary, .travel-card,
@@ -695,4 +695,17 @@ body.invitation-preview-locked{overflow:hidden}
 @keyframes star-twinkle {
   from { opacity: .35; transform: scale(.55); }
   to { opacity: 1; transform: scale(1.12); }
+}
+
+
+/* A navy ground keeps the invitation gold legible on the pale panels. */
+.topbar, .quick-links, .day-summary, .personal-invitation { background: var(--deep); }
+.topbar .brand-mark, .personal-invitation h2, .personal-invitation p:not(.kicker), .day-summary { color: #fff8eb; }
+.mobile-menu summary span { background: var(--foil-gold); }
+.mobile-menu nav a, .section h2 em, .section-head .kicker, .welcome .kicker,
+.rsvp-heading .kicker, .form-group legend, .dress-section .kicker, .gallery-section .kicker,
+.faq-section .kicker, .travel-section .kicker, .travel-action, .travel-icon,
+.travel-notes summary span, .faq-list summary span, .welcome .signature {
+  color: var(--foil-gold);
+  text-shadow: 0 1px 1px #44381e, 0 0 1px #44381e;
 }
