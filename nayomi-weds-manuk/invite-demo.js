@@ -272,6 +272,29 @@
     });
   });
 
+  function showSavedReply(attending) {
+    const accepted = attending === "yes";
+    previewResult.hidden = false;
+    previewResult.textContent = accepted
+      ? "Thank you for RSVPing! We can’t wait to party with you on 7 March!"
+      : "We’re sorry you can’t make it. Thank you for letting us know. We’ll miss you on the day.";
+
+    if (accepted && !reduceMotion.matches) {
+      const sparkles = document.createElement("span");
+      sparkles.className = "reply-sparkles";
+      sparkles.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 12; i++) {
+        const star = document.createElement("span");
+        star.textContent = "✦";
+        star.style.left = ((i + 0.5) / 12 * 100) + "%";
+        star.style.animationDelay = ((i * 7 % 12) * 65) + "ms";
+        sparkles.append(star);
+      }
+      previewResult.append(sparkles);
+    }
+    previewResult.scrollIntoView({ block: "nearest" });
+  }
+
   rsvpForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (!activePin || previewButton.disabled) return;
@@ -300,7 +323,7 @@
     try {
       const result = await request(payload);
       if (!result.saved) throw Error("Your RSVP could not be confirmed.");
-      previewResult.textContent = "Thank you! Your RSVP has been saved.";
+      showSavedReply(attending);
     } catch (error) {
       previewResult.textContent = error.message + " Your RSVP has not been confirmed.";
     } finally {

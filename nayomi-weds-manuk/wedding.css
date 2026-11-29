@@ -659,3 +659,21 @@ body.invitation-preview-locked{overflow:hidden}
 .welcome-word { display: block; font-size: .58em; line-height: 1.5; }
 .wishing-well { background: var(--paper); }
 .wishing-well p { font-family: var(--serif); font-size: clamp(18px, 3vw, 23px); line-height: 1.65; }
+
+.rsvp-preview-result { position: relative; }
+.reply-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.reply-sparkles span {
+  position: absolute;
+  top: 0;
+  color: #c59535;
+  opacity: 0;
+  animation: reply-sparkle 1.45s ease-out both;
+}
+@keyframes reply-sparkle {
+  0% { opacity: 0; transform: translateY(5px) scale(.35); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-32px) scale(1.15) rotate(30deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reply-sparkles { display: none; }
+}
