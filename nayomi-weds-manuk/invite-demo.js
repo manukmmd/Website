@@ -85,6 +85,7 @@
     pinError.textContent = "";
     activeInvitation = null;
     activePin = "";
+    showReceipt(null);
     rsvpForm.reset();
     ribbon.hidden = true;
     rsvpNote.hidden = true;
@@ -204,11 +205,20 @@
       }
       if (childAgeInputs[i]) {
         // Sample ages are illustrative and can be edited to try the form.
-        childAgeInputs[i].value = child.age ?? "";
+        childAgeInputs[i].value = activeInvitation.reply?.childAges?.[child.name] ?? child.age ?? "";
       }
     });
     attendeesBox.hidden = attending !== "yes";
     previewResult.hidden = true;
+  }
+
+  function showReceipt(reply) {
+    const status = $("saved-rsvp-status");
+    status.hidden = !reply;
+    status.textContent = reply
+      ? "You’ve already RSVPed. " + (reply.attending === "yes" ? "Attending: " + reply.names.join(", ") + ". " : "You’ve let us know you can’t attend. ") + "To make a change, update the form above and submit it again."
+      : "";
+    previewButton.textContent = reply ? "Update RSVP by 24 Jan" : "RSVP by 24 Jan";
   }
 
   function setupInvitation() {
@@ -246,6 +256,22 @@
     rsvpForm.querySelector('input[name="attending"]')
       ?.dispatchEvent(new Event("change", { bubbles: true }));
     syncAttendees();
+    const reply = activeInvitation.reply;
+    if (reply) {
+      for (const choice of choicesBox.querySelectorAll("input")) {
+        const person = choice.dataset.type === "adult" ? activeInvitation.adults[choice.dataset.index] : activeInvitation.children[choice.dataset.index].name;
+        choice.checked = reply.attending !== "yes" || reply.names.includes(person);
+      }
+      const radio = [...rsvpForm.elements.attending].find(input => input.value === reply.attending);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      for (const key of ["dietary_requirements", "allergies", "accessibility_requirements", "song_request", "message"]) {
+        if (rsvpForm.elements[key]) rsvpForm.elements[key].value = reply[key] || "";
+      }
+    }
+    showReceipt(reply);
     ribbon.hidden = false;
     rsvpNote.hidden = false;
     previewButton.disabled = false;
@@ -334,6 +360,8 @@
     try {
       const result = await request(payload);
       if (!result.saved) throw Error("Your RSVP could not be confirmed.");
+      activeInvitation.reply = payload;
+      showReceipt(payload);
       showSavedReply(attending);
     } catch (error) {
       previewResult.textContent = error.message + " Your RSVP has not been confirmed.";
@@ -343,3 +371,4 @@
     }
   });
 })();
+
