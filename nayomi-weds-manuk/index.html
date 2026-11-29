@@ -12,7 +12,7 @@
   <link rel="icon" href="florals.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wedding.css?v=welcome-2">
   <script defer src="wedding.js?v=live-1"></script>
-  <script defer src="invite-demo.js?v=welcome-2"></script>
+  <script defer src="invite-demo.js?v=contact-1"></script>
   <link rel="stylesheet" href="gallery.css">
   <script defer src="gallery.js"></script>
 </head>
@@ -219,6 +219,10 @@
             <div class="field">
               <label for="guest-name">Your full name <span class="required">*</span></label>
               <input id="guest-name" name="guest_name" type="text" autocomplete="off" placeholder="First and last name" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="contact-number">Contact number (optional)</label>
+              <input id="contact-number" name="contact_number" type="tel" maxlength="35" pattern="[+0-9\(\) .\-]{3,35}" title="Enter a phone number including the area or country code if needed.">
             </div>
             <div class="field">
               <span class="field-label" id="attending-label">Will you be attending? <span class="required">*</span></span>

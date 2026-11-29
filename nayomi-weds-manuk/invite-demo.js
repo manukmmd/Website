@@ -291,7 +291,7 @@
       const age = data.get("child_" + (i+1) + "_age");
       if (age) childAges[child.name] = age;
     });
-    const payload = {action:"rsvp", pin:activePin, attending, names, childAges};
+    const payload = {action:"rsvp", pin:activePin, attending, names, childAges, contact_number: (data.get("contact_number") || "").trim()};
     for (const key of ["dietary_requirements","allergies","accessibility_requirements","song_request","message"])
       payload[key] = data.get(key) || "";
     previewButton.disabled = true;
