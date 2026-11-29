@@ -1,0 +1,652 @@
+/* Manuk & Nayomi · entirely isolated wedding microsite styles */
+:root{
+  --ivory:#faf7f1;--cream:#f5eee5;--paper:#fffdf9;--navy:#1a2940;--deep:#122033;
+  --ink:#28313c;--muted:#697079;--gold:#8b6a49;--gold-light:#d5bf95;--apricot:#e9b18b;
+  --peach:#f2d2bd;--sage:#83917a;--border:rgba(26,41,64,.13);
+  --serif:"Iowan Old Style","Baskerville","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next","Segoe UI",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #a26f48;outline-offset:4px}
+[hidden]{display:none!important}
+.skip-link{position:absolute;top:-100px;left:16px;background:#fff;padding:10px 20px;z-index:90}.skip-link:focus{top:16px}
+.topbar{height:74px;position:sticky;top:0;z-index:30;background:rgba(250,247,241,.94);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 clamp(20px,5vw,72px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{text-decoration:none;color:var(--navy);display:flex;flex-direction:column;line-height:1;gap:4px;align-items:center}
+.brand-mark{font:600 23px/1 var(--serif);letter-spacing:.08em}.brand-mark span{font-style:italic;font-weight:400;color:var(--gold);padding:0 2px}
+.brand-caption{font-size:9px;letter-spacing:.25em;color:var(--gold)}
+.nav-links{display:none;gap:32px;align-items:center}.nav-links a{color:var(--navy);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.nav-links a:hover{color:#ac7755}
+.nav-rsvp{border:1px solid var(--navy);padding:9px 18px;border-radius:2px;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:.13em;color:var(--navy);transition:background .2s,color .2s}
+.nav-rsvp:hover{background:var(--navy);color:white}
+.hero{background:linear-gradient(155deg,#fffdf8 0%,#f9f1e9 56%,#f5e4d7 100%);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;width:380px;height:380px;left:-200px;top:-130px;background:radial-gradient(circle,rgba(231,169,121,.2),transparent 70%);pointer-events:none}
+.hero-copy{text-align:center;padding:76px 24px 30px;position:relative;z-index:1}
+.eyebrow,.kicker{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.26em;color:var(--gold);margin:0 0 20px}
+.tiny-star{padding:0 10px;font-size:10px;color:var(--apricot)}
+.hero-pretitle{font-family:var(--serif);font-style:italic;font-size:18px;color:#8a7867;margin:30px 0 12px}
+.hero h1{margin:0;color:var(--navy);font:400 clamp(68px,13vw,120px)/.95 var(--serif);letter-spacing:-.065em;display:flex;flex-direction:column;align-items:center}
+.hero h1 span{display:block}.hero h1 em{font-size:.52em;line-height:1.12;color:#b89b7d;letter-spacing:0;margin:0 0 -1px;font-weight:400}
+.hero-rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:28px auto 7px;width:190px}.hero-rule span:not(.hero-diamond){height:1px;background:rgba(175,148,104,.55);width:66px}.hero-diamond{font-size:20px;color:var(--gold)}
+.hero-date{font:400 clamp(27px,6vw,38px)/1.2 var(--serif);letter-spacing:.18em;margin:14px 0 0;color:var(--navy)}
+.hero-place{font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;margin:13px 0 24px;color:#756f6c}
+.hero-intro{font:italic 19px/1.55 var(--serif);max-width:370px;margin:0 auto 28px;color:#6f6260}
+.button{display:inline-flex;justify-content:center;align-items:center;gap:25px;text-decoration:none;border:1px solid transparent;min-height:51px;padding:14px 26px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;transition:transform .2s,background .2s,color .2s}
+.button:hover:not(:disabled){transform:translateY(-2px)}
+.button-navy{background:var(--navy);color:white}.button-navy:hover:not(:disabled){background:#30445f}
+.button-outline{border-color:var(--gold);color:var(--navy);margin-top:20px;background:transparent}.button-outline:hover{background:rgba(255,255,255,.55)}
+.button-champagne{background:var(--gold-light);color:var(--deep);margin-top:24px}
+.hero-visual{width:min(100%,530px);margin:24px auto 0;position:relative;padding:0 18px 40px}
+.hero-image-frame{border:7px solid rgba(255,255,255,.7);outline:1px solid rgba(175,148,104,.35);box-shadow:0 24px 60px rgba(75,50,42,.1);aspect-ratio:4/5;overflow:hidden;position:relative;background:#f2dfce}
+.hero-image-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.visual-plaque{position:absolute;inset:27% 17%;border:1px solid rgba(150,123,94,.46);border-radius:50% 50% 44% 44%;background:rgba(253,249,239,.80);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;color:var(--navy)}
+.visual-plaque span{font:italic clamp(12px,2vw,19px) var(--serif);text-align:center}.visual-plaque span:last-child{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.18em}
+.visual-plaque strong{font:400 clamp(47px,11vw,98px) var(--serif);letter-spacing:-.08em}.visual-plaque i{color:var(--gold);font-size:.62em}
+.hero-corner-label{text-align:center;color:#9c7c66;text-transform:uppercase;letter-spacing:.22em;font-size:9px;padding-top:19px}
+.hero-scroll{display:none}
+.section{padding:78px 22px;position:relative}
+.narrow{max-width:690px;margin:auto;text-align:center}
+.section h2,.closing h2{font:400 clamp(40px,7vw,72px)/1.08 var(--serif);letter-spacing:-.045em;margin:0 0 24px;color:var(--navy)}
+.section h2 em{font-weight:400;color:#c18d70}
+.welcome{background:var(--paper);text-align:center}
+.welcome p:not(.kicker):not(.signature){font-size:17px;color:#525961;line-height:1.85;margin:0 auto 17px;max-width:590px}
+.fine-flourish{font-size:21px;color:#c7a37c;margin:16px auto 22px}
+.signature{font:italic 33px/1.2 var(--serif);color:var(--navy);margin:37px 0 0}.signature span{color:var(--gold)}
+.section-ivory{background:linear-gradient(180deg,#f7f1e9,#fbf9f3)}
+.section-head{text-align:center;max-width:760px;margin:0 auto 45px}.section-head>p:not(.kicker){color:var(--muted);font-size:17px;line-height:1.7;margin:0}
+.day-cards{max-width:1140px;margin:auto;display:grid;gap:22px}
+.day-card{min-height:430px;padding:35px 28px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.day-card-feature{background:#fffdf8;box-shadow:0 16px 42px rgba(26,41,64,.055)}
+.card-eyebrow{display:flex;align-items:center;gap:16px;text-transform:uppercase;letter-spacing:.19em;font-size:11px;font-weight:800;color:var(--gold);margin-bottom:31px}
+.card-number{display:inline-grid;place-items:center;border:1px solid #cfba9d;width:34px;height:34px;font:400 14px var(--serif)}
+.day-card h3{font:400 clamp(30px,5.5vw,48px)/1.1 var(--serif);letter-spacing:-.04em;margin:0 0 10px;color:var(--navy)}
+.day-card h3 em{color:#bc8967;font-weight:400}.place-subtitle{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:#9a775a;margin:0 0 22px}
+.address{display:flex;flex-direction:column;font-size:15px;line-height:1.6}.card-time{font-weight:800;color:var(--navy);font-size:15px;margin:24px 0 12px}.card-help{max-width:410px;color:var(--muted);font-size:14px}
+.day-card-soon{background:#e9e9e1;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 30px}
+.day-card-soon .card-eyebrow{position:absolute;top:35px;left:28px}
+.soon-illustration{font:400 64px/1 var(--serif);color:#bea681;margin:35px 0 22px}
+.day-card-soon p{max-width:390px;color:#686d6b;font-size:15px}
+.coming-label{border:1px solid rgba(55,73,65,.2);padding:11px 14px;text-transform:uppercase;letter-spacing:.1em;font-size:10px!important;margin-top:20px}
+.schedule-section{background:var(--deep);color:white}
+.schedule-wrap{max-width:1060px;margin:auto;display:grid;gap:35px}
+.kicker-gold{color:var(--gold-light)}
+.schedule-section h2{color:white}
+.schedule-intro>p:not(.kicker){max-width:400px;color:#d3d7d8}
+.timeline{list-style:none;position:relative;margin:0;padding:0 0 0 25px}
+.timeline::before{content:"";position:absolute;left:4px;top:12px;bottom:29px;width:1px;background:rgba(212,190,148,.42)}
+.timeline li{position:relative;padding:0 0 35px 9px;display:flex;flex-direction:column;gap:5px}
+.timeline li:last-child{padding-bottom:0}
+.timeline-dot{width:11px;height:11px;border:2px solid var(--gold-light);background:var(--deep);border-radius:50%;position:absolute;left:-26px;top:9px}
+.timeline h3{font:400 25px/1.2 var(--serif);margin:0;color:white}
+.timeline p{margin:4px 0 0;font-size:13px;color:#abb4bd}
+.timeline time{font-size:13px;color:#e4c8a6;font-weight:700;letter-spacing:.025em}
+.dress-section{text-align:center;background:#f8eee6;overflow:hidden}
+.dress-section::before,.dress-section::after{content:"✽";font:160px var(--serif);color:rgba(191,137,102,.09);position:absolute;top:-63px;left:-30px;pointer-events:none}
+.dress-section::after{top:auto;left:auto;bottom:-75px;right:-25px}
+.dress-inner{max-width:740px;margin:auto;position:relative;z-index:1}
+.dress-title{display:inline-block;font:400 clamp(30px,5vw,48px) var(--serif);color:var(--navy);border-block:1px solid #cfb9a7;padding:12px 40px;margin:7px 0 16px}
+.dress-inner>p:not(.kicker){font-size:18px;color:#62666b;margin:12px 0}.dress-inner .small-note{font-size:12px!important;color:#8c8380!important}
+.palette{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:34px}.swatch{width:25px;height:25px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px rgba(20,40,60,.11)}.swatch.ivory{background:#fff9eb}.swatch.peach{background:#f3c6b2}.swatch.apricot{background:#eab28c}.swatch.champagne{background:#d3bd93}.swatch.navy{background:#1b2940}.swatch.sage{background:#8a9581}
+.rsvp-section{background:var(--paper)}
+.rsvp-heading{text-align:center;max-width:670px;margin:0 auto 37px}
+.rsvp-heading>p:not(.kicker){color:var(--muted);margin:0 auto 15px}
+.rsvp-deadline{font:400 17px var(--serif);color:var(--navy)!important;margin:12px 0!important}.rsvp-deadline strong{font:800 12px var(--sans);letter-spacing:.05em}
+.rsvp-panel{max-width:770px;margin:auto;padding:27px 22px 33px;border:1px solid rgba(175,148,104,.3);background:#fffdfa;box-shadow:0 20px 65px rgba(30,40,55,.055)}
+.rsvp-notice{display:flex;gap:16px;padding:17px;background:#f8f0e7;border-left:3px solid var(--apricot);margin-bottom:28px}
+.notice-icon{font:24px var(--serif);color:var(--gold)}.rsvp-notice strong{font-size:13px;color:var(--navy)}.rsvp-notice p{font-size:12px;color:#686a6c;line-height:1.6;margin:4px 0 0}
+.form-group{border:0;border-top:1px solid #e5dcd1;padding:24px 0 20px;margin:0;min-width:0}
+.form-group legend{padding:0 15px 0 0;color:var(--gold);font:400 24px var(--serif)}.form-group legend span{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.19em;color:var(--navy);margin-left:10px}
+.field{margin:0 0 21px}.field:last-child{margin-bottom:0}.field label:not(.choice),.field-label{display:block;color:var(--navy);font-weight:700;font-size:13px;margin-bottom:8px}
+.required{color:#a45d4b}
+.field input[type="text"],.field textarea,.field select{display:block;width:100%;border:1px solid #ded6ca;border-radius:0;background:#fff;padding:13px 14px;color:var(--navy);min-height:49px;resize:vertical;font-size:16px}
+.field input::placeholder,.field textarea::placeholder{color:#949194}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #bc8b63;outline-offset:1px}
+.hint{display:block;color:#6d6b6a;font-size:12px;margin-top:6px;line-height:1.5}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{cursor:pointer;display:flex;align-items:center;gap:9px;border:1px solid #ded6ca;min-height:56px;padding:10px 13px;font-size:13px;font-weight:600;color:var(--navy);background:white}
+.choice:has(input:checked){background:#f7eee3;border-color:#b99470}
+.choice input{accent-color:var(--navy);width:16px;height:16px;flex:none}
+.two-fields{display:grid;gap:12px}.children-fields{background:#f8f4ed;padding:15px 15px 3px;margin-top:10px}.children-title{font:400 23px var(--serif);color:var(--navy);margin:0 0 12px}
+.child-row{display:grid;grid-template-columns:1.3fr .7fr;gap:12px;margin-bottom:12px}
+.form-final{padding-bottom:10px}
+.form-actions{text-align:center;padding-top:15px}
+.form-actions .button{width:100%}.form-actions button:disabled{cursor:not-allowed;opacity:.58;background:#536171}
+.form-private{font-size:12px;color:#7b7e80;margin:17px auto 0;max-width:450px}.form-private span{color:var(--gold)}
+.form-feedback{color:var(--navy);font-size:13px;min-height:1.5em;text-align:center}
+.travel-section{background:var(--ivory)}
+.travel-grid{max-width:1130px;margin:auto;display:grid;gap:14px}
+.travel-card{background:white;border:1px solid var(--border);display:block;text-decoration:none;padding:30px;min-height:210px;transition:transform .2s,box-shadow .2s}
+.travel-card:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(30,41,64,.07)}
+.travel-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #cfbd9f;color:#98785e;font:400 24px var(--serif)}
+.travel-card h3{font:400 27px var(--serif);color:var(--navy);margin:19px 0 5px}
+.travel-card p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 18px}
+.travel-action{font-size:11px;color:#926e4c;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.travel-notes{max-width:1130px;margin:22px auto 0}
+.travel-notes details,.faq-list details{border-bottom:1px solid var(--border);padding:0 2px}
+.travel-notes summary,.faq-list summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:18px;color:var(--navy);font-weight:700;padding:22px 0;font-size:15px}
+.travel-notes summary::-webkit-details-marker,.faq-list summary::-webkit-details-marker{display:none}
+.travel-notes summary span,.faq-list summary span{font:400 23px var(--serif);color:var(--gold);transition:transform .2s}
+details[open] summary span{transform:rotate(45deg)}
+.travel-notes details>p,.faq-list details>p{margin:0 0 22px;font-size:14px;max-width:700px;color:var(--muted)}
+.faq-section{background:#fcfbf8}
+.faq-layout{max-width:1130px;margin:auto;display:grid;gap:30px}.faq-layout>div:first-child>p:not(.kicker){color:var(--muted)}
+.faq-list details:first-child{border-top:1px solid var(--border)}
+.gallery-section{background:linear-gradient(180deg,#f7f1e9,#fffdfa)}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;max-width:1120px;margin:auto}
+.photo-slot{aspect-ratio:3/4;position:relative;display:flex;align-items:end;overflow:hidden;padding:14px;background:#e4cfbf}
+.photo-slot::before{content:"";position:absolute;inset:0;background:url('florals.svg') center/cover no-repeat;opacity:.32;filter:saturate(.55)}
+.photo-slot::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(22,33,51,.5),transparent 60%)}
+.photo-slot span{z-index:1;color:white;font:400 18px var(--serif)}.photo-slot i{font-size:13px;color:#fff5ed}
+.photo-slot-two{background:#e2ddd1}.photo-slot-two::before{background-position:10% 10%;transform:scale(1.4);opacity:.23}
+.photo-slot-three{background:#ecd6c5}.photo-slot-three::before{background-position:100% 100%;transform:scale(1.25)}
+.photo-slot-four{background:#d5d9cc}.photo-slot-four::before{background-position:20% 80%;transform:scale(1.5)}
+.photo-slot-five{background:#f3ddc9}.photo-slot-five::before{background-position:80% 10%;transform:scale(1.5)}
+.photo-slot-six{background:#dfc6b8}.photo-slot-six::before{background-position:30% 30%;transform:scale(1.6)}
+.gallery-footnote{text-transform:uppercase;letter-spacing:.22em;color:#a48164;font-size:10px;text-align:center;margin:23px 0 0}
+.closing{background:var(--deep);color:white;text-align:center;padding:92px 22px 100px}
+.closing-script{font:italic clamp(25px,5vw,40px) var(--serif);color:#dec9aa;margin:0 0 18px}
+.closing h2{color:white;font-size:clamp(45px,8vw,83px);margin:0 0 10px}
+.closing h2 em{color:#d4a58b;font-weight:400}
+.closing>p:not(.kicker):not(.closing-script){color:#dbdfe2;font-size:16px;margin:0}
+.site-footer{background:#0e1829;color:#aeb5be;padding:23px;display:flex;flex-direction:column;gap:6px;text-align:center;text-transform:uppercase;letter-spacing:.16em;font-size:10px}
+.site-footer span:first-child{font:400 22px var(--serif);letter-spacing:0;text-transform:none;color:#e9e0d4}
+@media(min-width:600px){
+  .rsvp-panel{padding:36px 44px 44px}
+  .two-fields{grid-template-columns:1fr 1fr}
+  .day-card{padding:43px}
+  .gallery-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+  .photo-slot{padding:20px}
+  .travel-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:900px){
+  .topbar{height:85px}
+  .nav-links{display:flex}
+  .hero{min-height:780px;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:44px max(4vw,34px) 70px;gap:4vw}
+  .hero-copy{text-align:left;padding:40px 0 50px;margin-left:auto;width:min(100%,560px)}
+  .hero h1{align-items:flex-start;font-size:clamp(76px,8.8vw,137px)}
+  .hero-rule{margin:28px 0 7px}
+  .hero-intro{margin:0 0 30px;max-width:390px}
+  .hero-visual{width:min(100%,600px);margin:0 auto;padding:0}
+  .hero-image-frame{aspect-ratio:4/5}
+  .hero-corner-label{text-align:right;padding-right:4px}
+  .hero-scroll{display:flex;position:absolute;bottom:25px;left:max(4vw,34px);gap:13px;align-items:center;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#9c8068}
+  .section{padding:112px 36px}
+  .day-cards{grid-template-columns:1fr 1fr}
+  .day-card{min-height:530px}
+  .schedule-wrap{grid-template-columns:.9fr 1.1fr;gap:95px}
+  .schedule-intro{position:sticky;top:140px;align-self:start}
+  .timeline{padding-top:12px}
+  .timeline li{display:grid;grid-template-columns:1fr 190px;gap:24px;padding-bottom:47px}
+  .timeline time{text-align:right}
+  .faq-layout{grid-template-columns:.9fr 1.1fr;gap:80px}
+  .gallery-grid{grid-template-columns:repeat(6,1fr)}
+  .photo-slot:nth-child(even){transform:translateY(18px)}
+  .site-footer{flex-direction:row;align-items:center;justify-content:space-between;padding:23px 5vw}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.rsvp-success{padding:46px 24px;text-align:center;font:400 26px/1.4 var(--serif);color:var(--navy);background:#f4efe5;border:1px solid #cfb997}
+
+
+/* Approved navy, ivory, gold and apricot website direction.
+   No harbour or Opera House background images. Mobile first. */
+:root{
+  --navy:#10223a;
+  --deep:#0d1c30;
+  --gold:#71562c;
+  --gold-light:#d6b675;
+  --cream:#fbf3eb;
+  --ivory:#fff9f2;
+}
+body{background:var(--ivory)}
+.topbar{background:rgba(255,249,242,.97);border-bottom-color:#e7d7c8;height:66px;padding:0 17px}
+.topbar .brand{align-items:flex-start;gap:0;flex:none}
+.topbar .brand-mark{font:italic 400 clamp(21px,4.6vw,29px)/1.15 var(--serif);letter-spacing:-.035em;white-space:nowrap}
+.topbar .brand-mark em{font-weight:400;color:#b57d36;letter-spacing:-.03em;padding:0 2px}
+.topbar .nav-links a{font-size:11px;letter-spacing:.06em;color:#142338}
+.topbar .nav-links a:hover{color:#9b6b35}
+.nav-mobile-actions{display:flex;align-items:center;gap:12px}
+.nav-rsvp{border:1px solid #b58b51;background:transparent;color:#16243a;padding:8px 13px;font-size:11px;letter-spacing:.08em}
+.mobile-menu{position:relative;display:block}
+.mobile-menu summary{width:34px;height:38px;cursor:pointer;display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;list-style:none}
+.mobile-menu summary::-webkit-details-marker{display:none}
+.mobile-menu summary span{width:19px;height:1.5px;background:#15263d;display:block}
+.mobile-menu nav{position:absolute;right:-7px;top:48px;width:min(280px,calc(100vw - 32px));padding:10px;background:#fff8f0;box-shadow:0 12px 35px rgba(12,29,48,.16);border:1px solid #d9c19d;display:flex;flex-direction:column;z-index:50}
+.mobile-menu nav a{color:#16243a;text-decoration:none;padding:11px 14px;border-bottom:1px solid #e9dfd2;font-size:13px}
+.mobile-menu nav a:last-child{border-bottom:0}
+.hero{
+  display:flex!important;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 55% 45%,#223953 0%,#142b45 40%,#0d1d31 100%)!important;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:525px;padding:85px 35px 83px!important;text-align:center
+}
+.hero::before,.hero::after{
+  content:"";position:absolute;pointer-events:none;z-index:2;
+  background:none!important;opacity:1!important;width:auto;height:auto;right:17px;left:17px;top:17px;bottom:17px;
+  border:1px solid #c79c5a
+}
+.hero::after{inset:23px;border-color:rgba(227,189,119,.66)}
+.hero-florals{position:absolute;inset:0;pointer-events:none;z-index:3}
+.hero-florals::before,.hero-florals::after{
+  content:"";position:absolute;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.98;
+}
+.hero-florals::before{
+  top:0;left:-27px;width:230px;height:285px;background-image:url("floral-upper.svg");transform:scaleX(-1)
+}
+.hero-florals::after{
+  bottom:-15px;right:-21px;width:236px;height:250px;background-image:url("floral-lower.svg");transform:scaleX(-1)
+}
+.hero-inner{position:relative;z-index:4;max-width:810px;width:100%;margin:0 auto}
+.hero-overline{
+  color:#f4d1a2;font-size:10px;letter-spacing:.31em;text-transform:uppercase;
+  font-weight:800;margin:0 0 27px;line-height:1.6
+}
+.hero .wedding-hero-title{
+  color:#fffaf3;font:italic 400 clamp(38px,9.3vw,87px)/1.15 var(--serif)!important;
+  letter-spacing:-.048em;margin:0 auto!important;white-space:normal;display:block;
+  text-shadow:0 1px 8px rgba(0,0,0,.13)
+}
+.hero .wedding-hero-title em{margin:0;font-style:italic;color:#d6b675;letter-spacing:0;font-size:.92em}
+.hero-gold-divider{display:block;color:#e7ba75;font-size:15px;line-height:1;margin:22px auto 13px}
+.hero-date-full{color:#f8f3ee;letter-spacing:.22em;font-size:11px;font-weight:700;text-transform:uppercase;margin:0}
+.hero .hero-place{color:#f7ece4;font-size:10px;letter-spacing:.25em;margin:11px 0 23px;text-transform:uppercase}
+.hero .hero-intro{color:#f9f4ed;font:italic 17px/1.6 var(--serif);max-width:360px;margin:0 auto 26px}
+.hero .hero-button{
+  background:linear-gradient(105deg,#f2dfb2,#bc995a 55%,#e4cb95)!important;color:#15243c!important;
+  font-size:12px;letter-spacing:.24em;min-width:139px;min-height:47px;margin:0;
+  border:1px solid #ffe3ad;box-shadow:0 4px 16px rgba(0,0,0,.1)
+}
+.quick-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff9f2;border-bottom:1px solid #ecdcd0;border-top:1px solid #d4b188}
+.quick-links a{text-decoration:none;text-align:center;padding:18px 5px 15px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:#15253e;min-width:0;border-right:1px solid #dfc6ac}
+.quick-links a:last-child{border-right:0}
+.quick-links svg{width:28px;height:28px;fill:none;stroke:#b77d3e;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.quick-links span{font-size:10px;line-height:1.35;font-weight:750;letter-spacing:.02em}
+.quick-links a:hover{background:#f8eddf}
+.welcome{background:#fff8f1!important;padding:78px 23px 66px;overflow:hidden}
+.welcome::before{
+  content:"";position:absolute;right:-36px;top:-22px;width:172px;height:230px;
+  background:url("floral-upper.svg") center/contain no-repeat;opacity:.62;pointer-events:none
+}
+.welcome .narrow{position:relative;z-index:1}
+.welcome h2{color:#152740}
+.welcome .signature{color:#a96c36}
+.day-summary{
+  background:#11263e;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:28px 15px;gap:0;color:#f7f5f0
+}
+.day-summary a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:19px 11px;border-right:1px solid rgba(226,191,135,.37);border-bottom:1px solid rgba(226,191,135,.21);gap:6px}
+.day-summary a:nth-child(2n){border-right:0}
+.day-summary a:nth-last-child(-n+2){border-bottom:0}
+.day-summary a:hover{background:#1e3753}
+.day-summary .summary-symbol{font:400 27px/1 var(--serif);color:#e3b76f;height:31px}
+.day-summary strong{font-size:10px;letter-spacing:.14em;text-transform:uppercase;line-height:1.4}
+.day-summary span:last-child{font-size:11px;color:#e7e7e4;line-height:1.5;max-width:210px}
+.section-ivory{background:#fbf6f0!important}
+.day-card-feature{border-color:#e1c7a8}
+.day-card-soon{background:#f4e5d9}
+.section-head .kicker,.welcome .kicker,.rsvp-heading .kicker{color:#946b43}
+.rsvp-panel{border-color:#d7b58a}
+@media(min-width:600px){
+  .hero{min-height:570px;padding:110px 80px!important}
+  .hero::before{inset:25px}.hero::after{inset:32px}
+  .hero-florals::before{width:330px;height:360px;left:-18px;top:-10px}
+  .hero-florals::after{width:320px;height:330px;right:-13px;bottom:-5px}
+  .hero .wedding-hero-title{font-size:clamp(54px,8vw,85px)!important}
+  .hero-overline{font-size:11px}
+  .hero-date-full{font-size:12px}
+  .hero .hero-intro{font-size:19px}
+  .quick-links{padding:0 8%;}.quick-links a{padding:22px 12px 20px}
+  .quick-links svg{height:33px;width:33px}.quick-links span{font-size:12px}
+  .day-summary{padding:26px 6%}
+}
+@media(min-width:900px){
+  .topbar{height:77px;padding:0 6%}
+  .topbar .brand-mark{font-size:30px}
+  .topbar .nav-links{display:flex!important;gap:30px}
+  .nav-mobile-actions{display:none}
+  .hero{min-height:660px;padding:clamp(64px, 8vh, 86px) 100px!important}
+  .hero::before{inset:32px}.hero::after{inset:39px}
+  .hero-florals::before{width:405px;height:455px;top:-10px;left:-24px}
+  .hero-florals::after{width:390px;height:400px;bottom:-18px;right:-28px}
+  .hero-inner{padding-top:2px}
+  .hero .wedding-hero-title{font-size:clamp(72px,6.8vw,104px)!important}
+  .hero .hero-intro{max-width:520px}
+  .quick-links{max-width:none;padding:0 12%}.quick-links a{padding:24px 10px}
+  .welcome{padding:93px 30px 82px}
+  .welcome::before{width:275px;height:330px;right:-30px;top:-35px;opacity:.72}
+  .day-summary{grid-template-columns:repeat(4,minmax(0,1fr));padding:28px max(5vw,24px)}
+  .day-summary a{border-bottom:0!important;border-right:1px solid rgba(226,191,135,.4)!important;padding:14px 21px}
+  .day-summary a:last-child{border-right:0!important}
+  .day-summary strong{font-size:12px}
+  .day-summary span:last-child{font-size:12px}
+}
+@media(max-width:359px){
+  .topbar .brand-mark{font-size:20px}
+  .nav-rsvp{padding:7px 10px}
+  .hero .wedding-hero-title{font-size:35px!important}
+  .hero-florals::before{width:180px;height:220px}
+  .hero-florals::after{width:180px;height:200px}
+  .hero{padding-left:24px!important;padding-right:24px!important}
+}
+@media(prefers-reduced-motion:reduce){.quick-links a,.day-summary a{transition:none}}
+
+/* Photo-real wedding flowers: white orchids, peach roses and muted foliage.
+   A locally embedded image keeps this section independent of third-party hosts. */
+.hero{background:#12263e!important}
+.hero-florals::before,.hero-florals::after{
+  background-image:url("floral-photographic.svg")!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  opacity:1!important;
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.12));
+}
+.hero-florals::before{left:-20px!important;top:-12px!important;width:230px!important;height:204px!important;transform:none!important}
+.hero-florals::after{right:-21px!important;bottom:-12px!important;width:230px!important;height:204px!important;transform:rotate(180deg)!important}
+.welcome::before{display:none!important}
+.photo-slot::before{background:none!important;opacity:0!important}
+@media(min-width:600px){
+  .hero-florals::before{width:290px!important;height:257px!important;left:-18px!important;top:-10px!important}
+  .hero-florals::after{width:290px!important;height:257px!important;right:-16px!important;bottom:-10px!important}
+}
+@media(min-width:900px){
+  .hero-florals::before{width:340px!important;height:300px!important;left:-24px!important;top:-14px!important}
+  .hero-florals::after{width:340px!important;height:300px!important;right:-22px!important;bottom:-14px!important}
+}
+@media(max-width:359px){
+  .hero-florals::before{width:195px!important;height:172px!important}
+  .hero-florals::after{width:195px!important;height:172px!important}
+}
+
+/* Keep decorative blooms clear of names on narrow screens. */
+.hero-florals::before,.hero-florals::after{
+  -webkit-mask-image:linear-gradient(135deg,#000 0%,#000 57%,transparent 94%);
+  mask-image:linear-gradient(135deg,#000 0%,#000 57%,transparent 94%);
+}
+.hero-florals::before{width:157px!important;height:139px!important;left:-17px!important;top:-12px!important}
+.hero-florals::after{width:157px!important;height:139px!important;right:-17px!important;bottom:-12px!important}
+@media(min-width:600px){
+  .hero-florals::before,.hero-florals::after{width:245px!important;height:217px!important}
+}
+@media(min-width:900px){
+  .hero-florals::before,.hero-florals::after{width:325px!important;height:288px!important}
+}
+
+/* Clean, transparent photographic flowers: no rectangular navy image backing. */
+.hero-florals::before,.hero-florals::after{
+  background-image:url("floral-clean-transparent.svg?v=3")!important;
+  background-color:transparent!important;
+  background-repeat:no-repeat!important;
+  background-size:contain!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  filter:none!important;
+  opacity:1!important;
+}
+.hero-florals::before{
+  width:190px!important;height:190px!important;
+  top:-3px!important;left:-6px!important;
+  transform:none!important;
+}
+.hero-florals::after{
+  width:190px!important;height:190px!important;
+  right:-6px!important;bottom:-3px!important;
+  transform:rotate(180deg)!important;
+}
+.hero .wedding-hero-title{
+  font-size:clamp(29px,7.8vw,63px)!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+  letter-spacing:-.045em!important;
+  padding:.05em .1em .16em;
+}
+.hero-inner{max-width:980px!important}
+@media(min-width:600px){
+  .hero-florals::before,.hero-florals::after{width:245px!important;height:245px!important}
+  .hero .wedding-hero-title{font-size:clamp(48px,6.4vw,80px)!important}
+}
+@media(min-width:900px){
+  .hero-florals::before,.hero-florals::after{width:310px!important;height:310px!important}
+  .hero .wedding-hero-title{font-size:clamp(62px,5.25vw,88px)!important}
+}
+@media(max-width:359px){
+  .hero-florals::before,.hero-florals::after{width:155px!important;height:155px!important}
+  .hero .wedding-hero-title{font-size:27px!important}
+}
+
+
+/* ------------------------------------------------------------------------
+   PERSONALISED INVITATION PREVIEW
+   The codes live in a fictional browser-side demo, NOT a security boundary.
+   This is deliberately scoped to the wedding website only.
+   ------------------------------------------------------------------------ */
+body.invitation-preview-locked{overflow:hidden}
+.invite-gate[hidden],#pin-entry[hidden],#pin-welcome[hidden],.personal-invitation[hidden],
+.invitation-rsvp-note[hidden],.invite-attendees[hidden],.rsvp-preview-result[hidden]{display:none!important}
+.invite-gate{
+  position:fixed;z-index:1000;inset:0;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;justify-content:center;align-items:center;
+  padding:28px 18px;min-height:100dvh;
+  background:radial-gradient(ellipse at 50% 45%,#1d3651,#12273f 52%,#0b1b30);
+  color:#fffbf4;isolation:isolate;text-align:center
+}
+.invite-gate::before,.invite-gate::after{
+  content:"";position:fixed;z-index:1;pointer-events:none;
+  inset:12px;border:1px solid #c9a16c
+}
+.invite-gate::after{inset:17px;border-color:rgba(231,193,132,.45)}
+.gate-flowers{position:absolute;z-index:2;pointer-events:none;
+  width:170px;height:170px;background:url("floral-clean-transparent.svg?v=3") center/contain no-repeat}
+.gate-flowers-top{top:0;left:0}
+.gate-flowers-bottom{right:0;bottom:0;transform:rotate(180deg)}
+.gate-panel{position:relative;z-index:3;max-width:580px;width:100%;padding:46px 10px;margin:auto}
+.gate-brand{font:italic 400 clamp(25px,6.4vw,42px)/1.3 var(--serif);letter-spacing:-.04em;color:#fff8ec}
+.gate-brand em{color:#e6b679;font-weight:400}
+.gate-rule{font-size:14px;color:#f0c286;margin:21px 0 22px}
+.gate-kicker{font:700 10px/1.6 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:#e9bf88;margin:0 0 16px}
+.gate-panel h2{font:italic 400 clamp(38px,8vw,65px)/1.12 var(--serif);
+  letter-spacing:-.045em;color:#fffdf6;margin:0 0 17px}
+.gate-panel h2 em{color:#f1c68a;font-weight:400}
+.gate-description{font:italic 17px/1.6 var(--serif);color:#efe7dd;margin:0 auto 25px;max-width:400px}
+.gate-panel label[for="invite-pin"]{display:block;margin-bottom:10px;font-size:12px;
+  color:#e8c99d;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
+#invite-pin{display:block;width:min(100%,255px);height:57px;margin:0 auto 17px;text-align:center;
+  color:#192840;background:#fffbf4;border:2px solid #ddbf92;border-radius:3px;
+  font:700 23px var(--sans);letter-spacing:.35em;padding:0 10px}
+#invite-pin:focus-visible{outline:3px solid #ffdeb0;outline-offset:3px}
+#invite-pin::placeholder{letter-spacing:.09em;font-size:16px;color:#aaa29a}
+.gate-button{width:min(100%,275px);font-size:11px!important;font-weight:800;letter-spacing:.12em}
+.gate-error{min-height:1.5em;font-size:13px;color:#ffe0bf;margin:10px auto 0;max-width:370px}
+.gate-demo{border-top:1px solid rgba(229,194,137,.42);margin:24px auto 0;padding-top:21px;max-width:470px}
+.gate-demo strong{font-size:12px;color:#fff4e9}
+.gate-demo p{font-size:12px;color:#ddd3c9;margin:6px 0 15px}
+.demo-pin-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.demo-pin-options button{background:rgba(244,216,181,.09);border:1px solid rgba(225,189,138,.54);
+  border-radius:4px;padding:10px 12px;color:#fff9f1;font-size:11px;font-weight:600}
+.demo-pin-options button:hover,.demo-pin-options button:focus-visible{background:#eed1a9;color:#182740}
+.gate-people{color:#fff1df;font-size:14px;line-height:1.6;max-width:420px;margin:0 auto 17px}
+.gate-date{font:600 12px var(--sans);letter-spacing:.07em;color:#ecc495;margin:12px 0 29px}
+.gate-footnote{font-size:10px;letter-spacing:.06em;color:#d7c4b2;margin:30px auto 0;max-width:420px}
+.personal-invitation{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;
+  background:#f8ede0;border-top:1px solid #d7b187;border-bottom:1px solid #d7b187;padding:37px 22px}
+.personal-invitation .kicker{margin:0 0 9px;color:#977044}
+.personal-invitation h2{font:italic 400 clamp(30px,5.8vw,42px)/1.24 var(--serif);letter-spacing:-.035em;
+  color:#192941;margin:0}
+.personal-invitation p:not(.kicker){font-size:14px;color:#56606b;margin:8px auto 0;max-width:560px}
+.personal-invitation .button{min-width:200px}
+.invitation-switch{background:none;border:0;text-decoration:underline;text-underline-offset:4px;
+  color:#69533e;padding:9px;font-size:12px}
+.invitation-rsvp-note{padding:15px 17px;background:#f8f0e5;border-left:3px solid #bb905d;
+  margin:0 0 25px;color:#4d5761;font-size:13px;line-height:1.6}
+.invite-attendees{padding:13px 0 25px}
+.invite-attendees .field-label{margin:0 0 6px;color:var(--navy);font-weight:800;font-size:14px}
+.invite-attendees .hint{margin:0 0 12px}
+#invited-people-choices{display:grid;gap:9px}
+.invited-choice{display:flex;align-items:center;gap:14px;cursor:pointer;background:white;
+  border:1px solid #e1d5c7;padding:13px 15px;color:var(--navy);min-height:64px;text-align:left}
+.invited-choice:has(input:checked){border-color:#c19762;background:#fbf4e9}
+.invited-choice input{accent-color:#18304c;width:20px;height:20px;flex:none}
+.invited-choice span{display:flex;flex-direction:column;gap:2px}
+.invited-choice strong{font-size:14px;line-height:1.4}
+.invited-choice small{font-size:12px;color:#707981}
+.preview-rsvp{display:inline-flex!important;width:100%;margin:0 0 12px!important;text-align:center}
+.preview-rsvp:disabled{opacity:.55;cursor:not-allowed}
+.rsvp-preview-result{margin:18px 0 0;background:#f8f0e5;border:1px solid #ddc7a8;
+  padding:19px;text-align:left;color:#18283c;font-size:13px}
+.rsvp-preview-result>strong{font:400 22px var(--serif)}
+.rsvp-preview-result p{margin:8px 0;line-height:1.55;overflow-wrap:anywhere}
+.rsvp-preview-result p:last-child{font-weight:700;color:#9a7048}
+@media(min-width:640px){
+  .invite-gate::before{inset:28px}.invite-gate::after{inset:35px}
+  .gate-flowers{width:275px;height:275px}
+  .gate-panel{padding:60px 12px}
+  .personal-invitation{padding:45px 30px}
+}
+@media(min-width:920px){
+  .gate-flowers{width:350px;height:350px}
+  .gate-panel{padding:70px 10px}
+  .personal-invitation{flex-direction:row;justify-content:center;text-align:left;gap:35px}
+  .personal-invitation h2{max-width:450px}
+  .personal-invitation p:not(.kicker){margin:8px 0}
+}
+@media(max-height:670px){
+  .invite-gate{align-items:flex-start}
+  .gate-panel{padding:42px 6px}
+  .gate-flowers{opacity:.6}
+}
+@media(prefers-reduced-motion:reduce){.invite-gate,.personal-invitation{transition:none}}
+
+/* Wedding day photographs */
+.day-card {
+  background-color: #172434;
+  background-size: cover;
+  background-position: center;
+  color: white;
+}
+.day-card-soon {
+  background-image: linear-gradient(180deg, rgba(11,20,32,.72), rgba(11,20,32,.22) 28%, rgba(11,20,32,.86) 61%), url("ceremony-rings.webp");
+  justify-content: flex-end;
+}
+.day-card-feature {
+  background-image: linear-gradient(110deg, rgba(10,20,34,.89), rgba(10,20,34,.73) 58%, rgba(10,20,34,.38)), url("darling-island.webp");
+}
+.day-card h3, .day-card p, .day-card .address, .day-card .address span { color: #fffaf4; }
+.day-card .card-eyebrow, .day-card h3 em { color: #ffe3b4; }
+.day-card .card-number, .day-card .coming-label { border-color: #d3baa0; }
+.day-card .button-outline { background: #fff9ef; color: #162335; border-color: #fff9ef; }
+
+/* Yellow gold on navy, deep gold on ivory. */
+:root {
+  --foil-gold: #d6b675;
+  --antique-gold: #71562c;
+  --gold-edge: #ad8c50;
+}
+.topbar, .quick-links, .personal-invitation, .day-summary, .travel-card,
+.rsvp-panel, .faq-list details, .travel-notes details, .photo-slot {
+  border-color: var(--gold-edge);
+}
+.topbar .brand-mark em, .topbar .nav-links a, .mobile-menu nav a,
+.quick-links span, .day-summary strong, .travel-action, .travel-icon,
+.section h2 em, .section-head .kicker, .welcome .kicker, .rsvp-heading .kicker,
+.personal-invitation .kicker, .form-group legend, .form-group legend span,
+.dress-section .kicker, .gallery-section .kicker, .faq-section .kicker,
+.travel-section .kicker, .travel-notes summary span, .faq-list summary span {
+  color: var(--antique-gold);
+}
+.quick-links svg { stroke: var(--antique-gold); }
+.nav-rsvp, .nav-rsvp:hover, .day-card .button-outline,
+.hero .hero-button, .gate-button, .closing .button {
+  color: #192538;
+  border-color: var(--gold-edge);
+  background: linear-gradient(115deg, #f2dfb2, #bc995a 55%, #e4cb95);
+}
+.gate-brand, .gate-brand em, .gate-rule, .gate-date, .gate-panel label[for="invite-pin"],
+.hero-gold-divider, .day-card .card-eyebrow, .day-card h3 em, .gate-panel h2 em, .gate-kicker, .hero-overline,
+.hero .hero-date-full, .hero .hero-place, .day-card h3, .day-card .card-time,
+.schedule-section h2 em, .timeline h3, .timeline time, .closing h2 em,
+.closing-script, .site-footer span:first-child {
+  color: var(--foil-gold);
+}
+.timeline::before { background: var(--gold-edge); }
+.timeline-dot { background: var(--foil-gold); border-color: var(--gold-edge); }
+.rsvp-notice, .invitation-rsvp-note, .rsvp-preview-result, .invited-choice:has(input:checked) {
+  background: #fbf2df;
+  border-color: var(--gold-edge);
+}
+.choice input, .invited-choice input { accent-color: var(--antique-gold); }
+.site-footer { border-top: 1px solid var(--gold-edge); }
+
+.invite-gate::before, .invite-gate::after, #invite-pin, .demo-pin-options button,
+.hero::before, .hero::after, .gate-demo { border-color: var(--gold-edge); }
+.demo-pin-options button:hover, .demo-pin-options button:focus-visible { background: var(--foil-gold); color: var(--deep); }
+
+.invitation-date {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  gap: 3px 12px;
+  align-items: center;
+  width: min(100%, 350px);
+  margin: 16px auto;
+  color: #e8d3a7;
+  text-align: center;
+}
+.date-readable { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.date-weekday { grid-column: 1 / -1; font: 600 12px/1.3 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+.date-wing { border-block: 1px solid var(--gold-edge); padding: 5px 0; font: 600 15px/1.15 var(--serif); letter-spacing: .14em; text-transform: uppercase; }
+.date-day { font: 400 clamp(50px, 9vw, 76px)/1 var(--serif); }
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .hero .wedding-hero-title, .gate-brand, .gate-panel h2 em, .date-day {
+      width: fit-content;
+      margin-inline: auto;
+      background-image: linear-gradient(110deg, #b69556 2%, #efddb3 24%, #bd9b60 46%, #e7ce98 70%, #ba995f 94%);
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+}
+
+#wedding-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #11253c;
+  opacity: 0;
+  pointer-events: none;
+}
+#wedding-transition svg {
+  width: min(70vw, 360px);
+  height: auto;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  #wedding-transition { display: none; }
+}
+
+/* Invitation stationery dividers */
+.invitation-ornament {
+  display: block;
+  width: min(300px, 78%);
+  height: 30px;
+  margin: 16px auto 20px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%2032%22%3E%3Cdefs%3E%3Cg%20id%3D%22branch%22%20fill%3D%22%23c4a263%22%3E%3Cpath%20d%3D%22M6%2016H144%22%20fill%3D%22none%22%20stroke%3D%22%23bf9b5d%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M6%2016q6-5%2012%200-6%205-12%200zm20%200Q17%2014%2016%206q9%201%2010%2010zm8%200q-5%209-14%209%203-8%2014-9zm12%200Q36%2012%2035%204q9%203%2011%2012zm8%200q-5%209-14%2010%203-9%2014-10z%22%2F%3E%3Cpath%20d%3D%22m133%2016%204-2.7%204%202.7-4%202.7z%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23branch%22%2F%3E%3Cuse%20href%3D%22%23branch%22%20transform%3D%22translate(320%200)%20scale(-1%201)%22%2F%3E%3Cpath%20fill%3D%22%23c4a263%22%20d%3D%22M160%2024c-2-2-8-6-8-10%200-5%206-6%208-2%203-4%208-3%208%202%200%204-6%209-8%2010Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+.schedule-intro .invitation-ornament, .faq-layout .invitation-ornament { margin-left: 0; }
+@media (max-width: 600px) {
+  .invitation-ornament { width: min(260px, 78%); }
+}
+
+@media (min-width: 1200px) {
+  .hero {
+    max-width: 1320px;
+    margin: 24px auto;
+    width: calc(100% - 96px);
+  }
+  .hero .hero-intro { font-size: 21px; line-height: 1.48; }
+}
