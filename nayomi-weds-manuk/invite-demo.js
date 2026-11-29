@@ -283,24 +283,27 @@
     $("saved-reply-title").textContent = accepted ? "Thank you for RSVPing!" : "We’re sorry you can’t make it.";
     $("saved-reply-message").textContent = accepted ? "We can’t wait to party with you on 7 March!" : "Thank you for letting us know. We’ll miss you on the day.";
     dialog.querySelector(".reply-sparkles")?.remove();
-    dialog.showModal();
+    dialog.classList.toggle("reply-accepted", accepted);
 
-    if (accepted && !reduceMotion.matches) {
+    if (accepted) {
       const sparkles = document.createElement("span");
       sparkles.className = "reply-sparkles";
       sparkles.setAttribute("aria-hidden", "true");
       for (let i = 0; i < 60; i++) {
         const star = document.createElement("span");
-        star.textContent = "✦";
+        star.className = "reply-star";
         star.style.left = (((i % 10) + Math.random()) * 10) + "%";
         star.style.top = ((Math.floor(i / 10) + Math.random()) * 100 / 6) + "%";
-        star.style.fontSize = (16 + Math.random() * 33) + "px";
-        star.style.animationDelay = (Math.random() * 1500) + "ms";
+        star.style.setProperty("--size", (12 + Math.random() * 26) + "px");
+        star.style.setProperty("--entry-x", (i % 2 ? 1 : -1) * (35 + Math.random() * 60) + "vw");
+        star.style.setProperty("--entry-y", (Math.random() - 0.5) * 70 + "vh");
+        star.style.setProperty("--delay", Math.round(Math.random() * 320) + "ms");
+        star.style.setProperty("--phase", -Math.round(Math.random() * 3500) + "ms");
         sparkles.append(star);
       }
       dialog.append(sparkles);
     }
-
+    dialog.showModal();
   }
 
   rsvpForm.addEventListener("submit", async event => {
