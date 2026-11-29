@@ -279,20 +279,28 @@
       ? "Thank you for RSVPing! We can’t wait to party with you on 7 March!"
       : "We’re sorry you can’t make it. Thank you for letting us know. We’ll miss you on the day.";
 
+    const dialog = $("saved-reply");
+    $("saved-reply-title").textContent = accepted ? "Thank you for RSVPing!" : "We’re sorry you can’t make it.";
+    $("saved-reply-message").textContent = accepted ? "We can’t wait to party with you on 7 March!" : "Thank you for letting us know. We’ll miss you on the day.";
+    dialog.querySelector(".reply-sparkles")?.remove();
+    dialog.showModal();
+
     if (accepted && !reduceMotion.matches) {
       const sparkles = document.createElement("span");
       sparkles.className = "reply-sparkles";
       sparkles.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 60; i++) {
         const star = document.createElement("span");
         star.textContent = "✦";
-        star.style.left = ((i + 0.5) / 12 * 100) + "%";
-        star.style.animationDelay = ((i * 7 % 12) * 65) + "ms";
+        star.style.left = (((i % 10) + Math.random()) * 10) + "%";
+        star.style.top = ((Math.floor(i / 10) + Math.random()) * 100 / 6) + "%";
+        star.style.fontSize = (16 + Math.random() * 33) + "px";
+        star.style.animationDelay = (Math.random() * 1500) + "ms";
         sparkles.append(star);
       }
-      previewResult.append(sparkles);
+      dialog.append(sparkles);
     }
-    previewResult.scrollIntoView({ block: "nearest" });
+
   }
 
   rsvpForm.addEventListener("submit", async event => {
