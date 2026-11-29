@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="wedding.css?v=ceremony-rings-1">
   <script defer src="wedding.js?v=live-1"></script>
   <script defer src="invite-demo.js?v=live-1"></script>
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="gallery.js"></script>
 </head>
 <body class="invitation-preview-locked">
   <div id="wedding-transition" aria-hidden="true" inert><svg viewBox="0 0 280 208" aria-hidden="true" focusable="false">
@@ -343,17 +345,24 @@
       <div class="section-head">
         <p class="kicker">Our story in pictures</p>
         <h2 id="gallery-heading">Little moments, <em>big memories.</em></h2><span class="invitation-ornament" aria-hidden="true"></span>
-        <p>Engagement photos will be added here soon, with more memories after the wedding.</p>
+        <p>Select a photo to view it in full.</p>
       </div>
-      <div class="gallery-grid" aria-label="Six spaces reserved for engagement photographs">
-        <div class="photo-slot photo-slot-one"><span>01 <i>Our story</i></span></div>
-        <div class="photo-slot photo-slot-two"><span>02 <i>Coming soon</i></span></div>
-        <div class="photo-slot photo-slot-three"><span>03 <i>Little moments</i></span></div>
-        <div class="photo-slot photo-slot-four"><span>04 <i>Favourite memories</i></span></div>
-        <div class="photo-slot photo-slot-five"><span>05 <i>Coming soon</i></span></div>
-        <div class="photo-slot photo-slot-six"><span>06 <i>Our next chapter</i></span></div>
+      <div class="memory-gallery">
+        <div class="memory-group">
+          <a href="photos/ring.webp" aria-label="Enlarge photo: Nayomi showing her engagement ring by the waterfront at night"><img src="photos/ring.webp" alt="Nayomi showing her engagement ring by the waterfront at night" loading="lazy" decoding="async"></a>
+          <a href="photos/bar.webp" aria-label="Enlarge photo: Manuk and Nayomi together at a cosy bar"><img src="photos/bar.webp" alt="Manuk and Nayomi together at a cosy bar" loading="lazy" decoding="async"></a>
+          <a href="photos/beach.webp" aria-label="Enlarge photo: Manuk and Nayomi on the beach in the afternoon sun"><img src="photos/beach.webp" alt="Manuk and Nayomi on the beach in the afternoon sun" loading="lazy" decoding="async"></a>
+        </div>
+        <div class="memory-group">
+          <a href="photos/waterfall.webp" aria-label="Enlarge photo: Manuk and Nayomi beneath a waterfall"><img src="photos/waterfall.webp" alt="Manuk and Nayomi beneath a waterfall" loading="lazy" decoding="async"></a>
+          <a href="photos/restaurant.webp" aria-label="Enlarge photo: Manuk and Nayomi smiling together at a restaurant"><img src="photos/restaurant.webp" alt="Manuk and Nayomi smiling together at a restaurant" loading="lazy" decoding="async"></a>
+          <a href="photos/chairlift.webp" aria-label="Enlarge photo: Manuk and Nayomi in matching beanies at the Easy Does It chairlift"><img src="photos/chairlift.webp" alt="Manuk and Nayomi in matching beanies at the Easy Does It chairlift" loading="lazy" decoding="async"></a>
+        </div>
       </div>
-      <p class="gallery-footnote">Photos coming soon</p>
+      <dialog class="memory-viewer" aria-label="Expanded photograph">
+        <form method="dialog"><button autofocus aria-label="Close expanded photo">Close ×</button></form>
+        <img alt="">
+      </dialog>
     </section>
 
     <section class="closing">
