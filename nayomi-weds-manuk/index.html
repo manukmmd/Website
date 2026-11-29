@@ -10,9 +10,9 @@
   <title>Nayomi &amp; Manuk | 7 March 2027</title>
   <meta name="description" content="Wedding information for invited guests of Nayomi and Manuk, Sunday 7 March 2027, Sydney.">
   <link rel="icon" href="florals.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="wedding.css?v=ceremony-rings-1">
+  <link rel="stylesheet" href="wedding.css?v=welcome-2">
   <script defer src="wedding.js?v=live-1"></script>
-  <script defer src="invite-demo.js?v=live-1"></script>
+  <script defer src="invite-demo.js?v=welcome-2"></script>
   <link rel="stylesheet" href="gallery.css">
   <script defer src="gallery.js"></script>
 </head>
@@ -47,7 +47,7 @@
       </div>
       <div id="pin-welcome" hidden>
         <p class="gate-kicker">You're invited to celebrate with us</p>
-        <h2 id="guest-greeting" tabindex="-1"></h2>
+        <h2 id="guest-greeting" tabindex="-1"><span class="welcome-word">Welcome</span><span id="guest-greeting-names"></span></h2>
         <p id="guest-people" class="gate-people"></p>
         <p class="gate-description">We're so excited to share our wedding day with you.</p>
         <time class="invitation-date" datetime="2027-03-07">
@@ -112,7 +112,7 @@
       </div>
     </section>
     <section id="personal-invitation" class="personal-invitation" hidden aria-live="polite">
-      <div><p class="kicker">Your personal invitation</p><h2 id="personal-invite-title"></h2><p id="personal-invite-members"></p></div>
+      <div><p class="kicker">Your personal invitation</p><h2 id="personal-invite-title"><span class="welcome-word">Welcome</span><span id="personal-invite-title-names"></span></h2><p id="personal-invite-members"></p></div>
       <a class="button button-navy" href="#rsvp">Your RSVP</a>
       <button class="invitation-switch" id="switch-invitation" type="button">Open another invitation</button>
     </section>
@@ -211,6 +211,7 @@
         <p>We can't wait to celebrate together. Please use the names on your invitation when completing your response.</p>
       </div>
       <div class="rsvp-panel">
+        <p>Attendance is by invitation only. Please RSVP for the guests named on your invitation.</p>
         <p id="invitation-rsvp-note" class="invitation-rsvp-note" hidden></p>
         <form id="wedding-rsvp" novalidate autocomplete="off">
           <fieldset class="form-group">
@@ -272,12 +273,12 @@
             <fieldset class="form-group">
               <legend>03 <span>Anything we should know?</span></legend>
               <div class="field">
-                <label for="diet">Dietary requirements</label>
-                <textarea id="diet" name="dietary_requirements" rows="2" maxlength="1000" placeholder="Vegetarian, vegan, halal, other requirements, or none"></textarea>
+                <label for="diet">Does anyone attending have dietary requirements?</label>
+                <textarea id="diet" name="dietary_requirements" rows="2" maxlength="1000" placeholder="Please list each guest’s name and their dietary requirements. For example, Alex: vegetarian."></textarea>
               </div>
               <div class="field">
-                <label for="allergy">Food allergies</label>
-                <textarea id="allergy" name="allergies" rows="2" maxlength="1000" placeholder="Please include the guest's name and allergy, or write none"></textarea>
+                <label for="allergy">Does anyone attending have a food allergy?</label>
+                <textarea id="allergy" name="allergies" rows="2" maxlength="1000" placeholder="Please list each guest’s name and their food allergy. For example, Sam: peanuts."></textarea>
               </div>
               <div class="field">
                 <label for="access">Accessibility requirements</label>
@@ -321,6 +322,17 @@
       <div class="travel-notes">
         <details id="parking"><summary>Parking information <span aria-hidden="true">+</span></summary><p>We've been advised that validated parking will be available for wedding guests. Exact parking arrangements and validation instructions will be shared once confirmed.</p></details>
         <details id="accommodation"><summary>Accommodation information <span aria-hidden="true">+</span></summary><p>We've been advised that a discount at The Star Sydney may be available for wedding guests. Booking instructions will be added here once finalised. No booking code is available on this page yet.</p></details>
+      </div>
+    </section>
+
+    <section class="section wishing-well" aria-labelledby="wishing-well-heading">
+      <div class="narrow">
+        <h2 id="wishing-well-heading">Wishing <em>Well</em></h2>
+        <span class="invitation-ornament" aria-hidden="true"></span>
+        <p>Your presence at our wedding is the greatest gift of all,<br>
+          But should you wish to honour us with something small,<br>
+          A wishing well will be there on the day,<br>
+          For a little contribution towards our future getaway.</p>
       </div>
     </section>
 

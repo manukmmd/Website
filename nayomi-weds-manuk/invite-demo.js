@@ -22,7 +22,7 @@
   const guestPeople = $("guest-people");
   const enter = $("enter-wedding");
   const ribbon = $("personal-invitation");
-  const invitationTitle = $("personal-invite-title");
+  const invitationTitle = $("personal-invite-title-names");
   const invitationMembers = $("personal-invite-members");
   const switchButton = $("switch-invitation");
   const rsvpNote = $("invitation-rsvp-note");
@@ -130,7 +130,7 @@
     activeInvitation = invitation;
 
     // Build the welcome entirely with textContent: no HTML generated from names.
-    greeting.textContent = "Welcome, " + invitation.title + "!";
+    $("guest-greeting-names").textContent = invitation.title;
     guestPeople.textContent = "Your invitation is for " + [
       ...invitation.adults,
       ...invitation.children.map(child => child.name)
@@ -221,7 +221,7 @@
       ...activeInvitation.adults,
       ...activeInvitation.children.map(c => c.name)
     ];
-    invitationTitle.textContent = "Welcome, " + activeInvitation.title + "!";
+    invitationTitle.textContent = activeInvitation.title;
     invitationMembers.textContent = "Included on your invitation: " + party.join(", ");
     rsvpNote.textContent = "RSVP for " + activeInvitation.label + ".";
     choicesBox.replaceChildren();

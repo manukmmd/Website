@@ -650,3 +650,12 @@ body.invitation-preview-locked{overflow:hidden}
   }
   .hero .hero-intro { font-size: 21px; line-height: 1.48; }
 }
+
+#guest-greeting, #personal-invite-title {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#guest-greeting { width: fit-content; max-width: 100%; margin-inline: auto; }
+.welcome-word { display: block; font-size: .58em; line-height: 1.5; }
+.wishing-well { background: var(--paper); }
+.wishing-well p { font-family: var(--serif); font-size: clamp(18px, 3vw, 23px); line-height: 1.65; }
