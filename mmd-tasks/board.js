@@ -10,7 +10,9 @@ function options(el,all=false){if(all)el.add(new Option('All projects',''));PROJ
 options($('quick-project'));options($('project'));options($('project-filter'),true);
 $('today').textContent=new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'Australia/Sydney'}).format(new Date());
 const API='https://mmd-task-board.steadyolive4096.chatgpt.site/mmd-web/v1';
-let token='', actor=null, roster=[], generation=0;
+let token='', actor=null, roster=[], generation=0, authBusy=false;
+const authForms=['unlock-form','member-pin-login','member-pin-setup','member-login'];
+function lockAuthForms(locked){authBusy=locked;for(const id of authForms)$(id).querySelector('button').disabled=locked;}
 const admin=()=>actor?.role==='admin';
 async function request(path,method='GET',data){
  const options=path==='/api/unlock' ? {action:'unlock',args:data} : path==='/api/tasks'&&method==='GET' ? {action:'list_tasks'} : path==='/api/tasks'&&method==='POST' ? {action:'add_task',args:data} : {action:'update_task',args:{id:path.split('/').at(-1),changes:data}};
@@ -23,12 +25,12 @@ async function call(action,args){
  if(start!==generation)throw Error('The board was locked.');
  if(res.status===423){showGate();throw Error(d.error||'Board locked.');}
  if(!res.ok)throw Error(d.error||'Couldn’t save the change. Try again.');
- if(action==='unlock'||action==='member_signin')token=d.token||'';
+ if(['unlock','member_signin','member_setup_pin'].includes(action))token=d.token||'';
  return d;
 }
 function showGate(){
  generation++;token='';actor=null;roster=[];records=[];inflight.clear();activeId='';
- for(const id of ['add-form','edit-form','new-member','member-login'])$(id).reset();
+ for(const id of ['add-form','edit-form','new-member',...authForms])$(id).reset();
  for(const id of ['account-status','unlock-error','edit-error','share-hint','team-feedback','notice'])$(id).textContent='';
  for(const id of ['workspace','lock','refresh','team-button'])$(id).hidden=true;
  for(const id of ['pin','member-key','issued-key'])$(id).value='';
@@ -103,10 +105,10 @@ $('views').addEventListener('click',e=>{const b=e.target.closest('button[data-vi
 $('project-filter').addEventListener('change',render);
 $('scope').addEventListener('change',render);
 $('unlock-form').addEventListener('submit',async e=>{
- e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;
+ e.preventDefault();if(authBusy)return;lockAuthForms(true);
  $('unlock-error').textContent='';
  try{$('scope').value='mine';await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
- catch(err){$('unlock-error').textContent=err.message;}finally{b.disabled=false;}
+ catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
 });
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{await load();notice('Board is up to date.');}catch(e){notice(e.message);}finally{b.disabled=false;}});
 $('lock').addEventListener('click',()=>{showGate();notice('');$('pin').focus();});
@@ -124,10 +126,21 @@ $('edit-form').addEventListener('submit',async e=>{
  else if(!confirmShare(data.assignee_id))return;
  const d=await request('/api/tasks/'+activeId,'PATCH',data);replace(d.task);$('editor').close();render();notice('Saved: '+d.task.title);}catch(err){$('edit-error').textContent=err.message;}finally{b.disabled=false;}
 });
-$('member-login').addEventListener('submit',async e=>{
- e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;$('unlock-error').textContent='';
- try{await call('member_signin',Object.fromEntries(new FormData(f)));f.reset();await load();$('quick-title').focus();}
- catch(err){$('unlock-error').textContent=err.message;}finally{b.disabled=false;}
+for(const id of authForms.slice(1))$(id).addEventListener('submit',async e=>{
+ e.preventDefault();if(authBusy)return;
+ const f=e.currentTarget,data=Object.fromEntries(new FormData(f));
+ const setup=id==='member-pin-setup';
+ $('unlock-error').textContent='';
+ if(setup&&data.pin!==data.confirm_pin){$('unlock-error').textContent='The two PINs don’t match.';$('confirm-pin').focus();return;}
+ delete data.confirm_pin;
+ lockAuthForms(true);
+ try{
+   await call(setup?'member_setup_pin':'member_signin',data);
+   for(const formId of authForms)$(formId).reset();
+   await load();
+   if(setup)notice('Your six-digit PIN is set.');
+   $('quick-title').focus();
+ }catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
 });
 const teamMessage=text=>{$('team-feedback').textContent=text;};
 function clearKey(){$('issued-key').value='';$('member-result').hidden=true;}
@@ -141,7 +154,8 @@ function renderRoster(){
    for(const [action,label] of m.active?[['member_rotate','Reset key'],['member_disable','Disable access']]:[['member_rotate','Enable with new key']]){
      const b=element('button',label,'action');b.type='button';
      b.addEventListener('click',async()=>{
-       if(!confirm(label+' for '+m.display_name+'? Any current session for this account will end.'))return;
+       const extra=action==='member_rotate'?' The previous key and PIN will stop working.':'';
+       if(!confirm(label+' for '+m.display_name+'? Any current session for this account will end.'+extra))return;
        b.disabled=true;clearKey();teamMessage('');
        try{const d=await call(action,{id:m.id});await load();renderRoster();if(d.key)issued(d);else teamMessage('Access disabled.');}
        catch(err){teamMessage(err.message);}finally{b.disabled=false;}

@@ -7,7 +7,7 @@
 
 #gate details{margin-top:1.25rem}
 #gate summary{cursor:pointer;color:#fff}
-#member-login,#new-member{display:grid;gap:.5rem;margin:.75rem 0}
+.member-form,#new-member{display:grid;gap:.5rem;margin:.75rem 0}
 #scope-wrap{margin-bottom:.75rem;max-width:18rem}
 #share-hint,#member-result{margin:.65rem 0}
 #roster .task{margin-top:.65rem}
