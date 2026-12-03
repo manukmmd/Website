@@ -1,0 +1,86 @@
+'use strict';
+const $=x=>document.getElementById(x);
+const PROJECTS=['MMD','Workshop','Wedding','Loo Review','Salvation','Finance','Other'];
+const TITLES={next:'Do next',waiting:'Waiting on',all:'Projects',done:'Done'};
+let records=[],view='next',activeId='',inflight=new Set();
+const notice=s=>{$('notice').textContent=s;};
+const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function niceDate(s){return s?new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T12:00:00Z')):''}
+function options(el,all=false){if(all)el.add(new Option('All projects',''));PROJECTS.forEach(p=>el.add(new Option(p,p)));}
+options($('quick-project'));options($('project'));options($('project-filter'),true);
+$('today').textContent=new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'Australia/Sydney'}).format(new Date());
+const API='https://mmd-task-board.steadyolive4096.chatgpt.site/mmd-web/v1';
+let token='';
+async function request(path,method='GET',data){
+ const options=path==='/api/unlock' ? {action:'unlock',args:data} : path==='/api/tasks'&&method==='GET' ? {action:'list_tasks'} : path==='/api/tasks'&&method==='POST' ? {action:'add_task',args:data} : {action:'update_task',args:{id:path.split('/').at(-1),changes:data}};
+ const res=await fetch(API,{method:'POST',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({...options,token})});
+ const d=await res.json().catch(()=>({}));
+ if(res.status===423){showGate();throw Error(d.error||'Board locked.');}
+ if(!res.ok)throw Error(d.error||'Couldn’t save the change. Try again.');
+ if(options.action==='unlock')token=d.token||'';
+ return d;
+}
+function showGate(){token="";records=[];$('workspace').hidden=true;$('lock').hidden=true;$('refresh').hidden=true;$('gate').hidden=false;$('tasks').replaceChildren();if($('editor').open)$('editor').close();}
+async function load(){
+ const d=await request('/api/tasks');records=d.tasks;$('gate').hidden=true;$('workspace').hidden=false;$('lock').hidden=false;$('refresh').hidden=false;render();notice('');
+}
+function element(tag,text,classes){const el=document.createElement(tag);if(classes)el.className=classes;el.textContent=text;return el;}
+function render(){
+ const selected=$('project-filter').value;
+ const filtered=records.filter(t=>!selected||t.project===selected);
+ ['next','waiting','done'].forEach(v=>$(v+'-count').textContent=filtered.filter(t=>t.status===v).length);
+ $('view-title').textContent=TITLES[view];
+ const shown=filtered.filter(t=>view==='all'?t.status!=='done':t.status===view).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||b.updated_at-a.updated_at);
+ const host=$('tasks');host.replaceChildren();
+ if(!shown.length){host.append(element('p',view==='waiting'?'Nothing is waiting on someone right now.':view==='done'?'No completed tasks here yet.':'No tasks here yet. Add one above.','empty'));return;}
+ if(view==='all'&&!selected){
+  for(const p of PROJECTS){const tasks=shown.filter(t=>t.project===p);if(!tasks.length)continue;host.append(element('h3',p,'group-title'));for(const t of tasks)host.append(row(t));}
+ }else for(const t of shown)host.append(row(t));
+}
+function row(t){
+ const node=$('task-row').content.cloneNode(true), q=cls=>node.querySelector('.'+cls);
+ q('project').textContent=t.project;node.querySelector('h3').textContent=t.title;
+ const day=localDate(), date=q('date');date.hidden=!t.due;
+ if(t.due){const late=t.status!=='done'&&t.due<day, now=t.status!=='done'&&t.due===day;date.classList.toggle('late',late);date.classList.toggle('today',now);date.textContent=(late?'Overdue · ':now?'Today · ':t.status==='waiting'?'Follow up · ':'Due · ')+niceDate(t.due);}
+ const state=q('state');state.hidden=view!=='all';state.textContent=TITLES[t.status];
+ const wait=q('wait');wait.hidden=!t.waiting_on||t.status!=='waiting';wait.textContent='Waiting on '+t.waiting_on;
+ const notes=q('notes');notes.hidden=!t.notes;notes.textContent=t.notes;
+ const source=q('source');source.hidden=!t.source_url;if(t.source_url)source.href=t.source_url;
+ const edit=q('edit-button'), b=q('status-button'), done=q('done-button');
+ edit.addEventListener('click',()=>editTask(t));b.hidden=t.status==='done';b.textContent=t.status==='waiting'?'Do next':'Waiting on';b.addEventListener('click',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
+ done.textContent=t.status==='done'?'Reopen':'Done';done.addEventListener('click',()=>change(t,{status:t.status==='done'?'next':'done'}));
+ for(const button of [edit,b,done]){button.disabled=inflight.has(t.id);button.setAttribute('aria-label',button.textContent+': '+t.title);}
+ return node;
+}
+function replace(t){records=records.filter(x=>x.id!==t.id);records.push(t);}
+async function change(t,changes){
+ if(inflight.has(t.id))return;
+ inflight.add(t.id);render();try{const d=await request('/api/tasks/'+t.id,'PATCH',changes);replace(d.task);notice('Saved: '+d.task.title);}catch(e){notice(e.message);}finally{inflight.delete(t.id);render();}
+}
+function editTask(t){
+ activeId=t.id;$('edit-error').textContent='';
+ for(const k of ['title','project','status','due','waiting_on','notes','source_url'])$(k).value=t[k]||'';
+ $('editor').showModal();$('title').focus();
+}
+$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;for(const el of $('views').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===b));render();});
+$('project-filter').addEventListener('change',render);
+$('unlock-form').addEventListener('submit',async e=>{
+ e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;
+ $('unlock-error').textContent='';
+ try{await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
+ catch(err){$('unlock-error').textContent=err.message;}finally{b.disabled=false;}
+});
+$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{await load();notice('Board is up to date.');}catch(e){notice(e.message);}finally{b.disabled=false;}});
+$('lock').addEventListener('click',()=>{showGate();notice('');$('pin').focus();});
+$('add-form').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;
+ try{const d=await request('/api/tasks','POST',Object.fromEntries(new FormData(f)));replace(d.task);$('quick-title').value='';if($('project-filter').value&&$('project-filter').value!==d.task.project)$('project-filter').value=d.task.project;if(view==='done'||view==='waiting')$('views').querySelector('[data-view="next"]').click();else render();notice('Added: '+d.task.title);$('quick-title').focus();}
+ catch(err){notice(err.message);}finally{b.disabled=false;}
+});
+$('cancel-edit').addEventListener('click',()=>$('editor').close());
+$('edit-form').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type="submit"]');b.disabled=true;$('edit-error').textContent='';
+ try{const d=await request('/api/tasks/'+activeId,'PATCH',Object.fromEntries(new FormData(f)));replace(d.task);$('editor').close();render();notice('Saved: '+d.task.title);}catch(err){$('edit-error').textContent=err.message;}finally{b.disabled=false;}
+});
+showGate();
+window.addEventListener('pageshow',e=>{if(e.persisted&&token)load().catch(err=>{if($('gate').hidden)notice(err.message);});});
