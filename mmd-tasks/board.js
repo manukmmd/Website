@@ -34,7 +34,7 @@ function setScope(){
 $('today').textContent=new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'Australia/Sydney'}).format(new Date());
 const API='https://mmd-task-board.steadyolive4096.chatgpt.site/mmd-web/v1';
 const FILE_API=new URL('/mmd-files/v1',API).href;
-let filesView=null;
+let filesView=null,taskPhotos=null;
 let token='', actor=null, roster=[], generation=0, authBusy=false;
 const authForms=['unlock-form','member-pin-login','member-pin-setup','member-login'];
 function lockAuthForms(locked){authBusy=locked;for(const id of authForms)$(id).querySelector('button').disabled=locked;}
@@ -182,7 +182,7 @@ function row(t){
  return node;
 }
 function clearTaskDetail(){
- detailId='';
+ clearTaskPhotos();detailId='';
  for(const k of ['task-detail-meta','task-detail-fields','task-detail-actions'])$(k).replaceChildren();
  $('task-detail-title').textContent='';
 }
@@ -191,6 +191,7 @@ function openTaskDetail(id){
  if(!t)return;
  detailId=id;renderTaskDetail(t);
  if(!$('task-detail').open)$('task-detail').showModal();
+ if(!taskPhotos||taskPhotos.taskId!==id)void openTaskPhotos(id);
 }
 function renderTaskDetail(t){
  const root=$('task-detail'), meta=$('task-detail-meta'), body=$('task-detail-fields'), actions=$('task-detail-actions');
@@ -217,6 +218,78 @@ function renderTaskDetail(t){
  if(t.status!=='done')action(t.status==='waiting'?'Move to do next':'Mark as waiting',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
  if(t.project&&projects.includes(t.project))action('Open project',()=>{root.close();openProject(t.project);});
 }
+function setPhotoZoom(enlarged){
+ $('task-detail').classList.toggle('photo-enlarged',enlarged);
+ const target=$('task-photo-zoom');
+ target.setAttribute('aria-pressed',String(enlarged));
+ target.setAttribute('aria-label',enlarged?'Reduce photo size':'Enlarge photo');
+}
+function clearTaskPhotoImage(v){
+ if(v?.url){URL.revokeObjectURL(v.url);v.url='';}
+ const im=$('task-photo-image');
+ im.removeAttribute('src');im.alt='';
+ $('task-photo-caption').textContent='';
+ $('task-photo-figure').hidden=true;
+}
+function clearTaskPhotos(){
+ const prior=taskPhotos;taskPhotos=null;
+ if(prior)prior.controller.abort();
+ clearTaskPhotoImage(prior);
+ setPhotoZoom(false);
+ $('task-photo-navigation').hidden=true;$('task-photos').hidden=true;
+ $('task-photo-message').textContent='';
+}
+function currentTaskPhotos(v){
+ return v===taskPhotos&&v.generation===generation&&$('task-detail').open&&!v.controller.signal.aborted;
+}
+function checkTaskPhotos(v){
+ if(!currentTaskPhotos(v))throw Error('The task was closed.');
+}
+async function selectTaskPhoto(v,index){
+ if(!currentTaskPhotos(v)||index<0||index>=v.photos.length)return;
+ const revision=++v.revision,file=v.photos[index];
+ v.index=index;clearTaskPhotoImage(v);setPhotoZoom(false);
+ $('task-photo-prev').disabled=index===0;
+ $('task-photo-next').disabled=index===v.photos.length-1;
+ $('task-photo-message').textContent='Loading photo…';
+ try{
+  const b=await filesRequest(v,'download',{id:file.id},checkTaskPhotos);
+  if(revision!==v.revision)return;
+  if(!/^image\/(?:jpeg|png|webp)$/i.test(b.type))throw Error('This file does not have a photo preview.');
+  v.url=URL.createObjectURL(b);
+  const im=$('task-photo-image');im.alt=file.name;im.src=v.url;
+  if(typeof im.decode==='function')await im.decode();
+  if(!currentTaskPhotos(v)||revision!==v.revision)return;
+  $('task-photo-caption').textContent=file.name+(v.photos.length>1?' · '+(index+1)+' of '+v.photos.length:'');
+  $('task-photo-figure').hidden=false;$('task-photo-message').textContent='';
+ }catch(e){
+  if(currentTaskPhotos(v)&&revision===v.revision){clearTaskPhotoImage(v);$('task-photo-message').textContent='Photo preview unavailable. Try opening it from Files.';}
+ }
+}
+async function openTaskPhotos(taskId){
+ clearTaskPhotos();
+ const v={taskId,generation,controller:new AbortController(),photos:[],index:0,revision:0,url:''};
+ taskPhotos=v;
+ try{
+  const data=await filesRequest(v,'list',undefined,checkTaskPhotos);
+  v.photos=(data.files??[]).filter(f=>f.preview);
+  if(!v.photos.length)return;
+  $('task-photos').hidden=false;
+  $('task-photo-navigation').hidden=v.photos.length<2;
+  await selectTaskPhoto(v,0);
+ }catch(e){
+  if(currentTaskPhotos(v)){
+   $('task-photos').hidden=false;
+   $('task-photo-message').textContent='Couldn’t check for photos. Try opening Files.';
+  }
+ }
+}
+$('task-photo-prev').addEventListener('click',()=>{const v=taskPhotos;if(v)void selectTaskPhoto(v,v.index-1);});
+$('task-photo-next').addEventListener('click',()=>{const v=taskPhotos;if(v)void selectTaskPhoto(v,v.index+1);});
+$('task-photo-zoom').addEventListener('click',()=>{
+ if(!taskPhotos?.url)return;
+ setPhotoZoom($('task-photo-zoom').getAttribute('aria-pressed')!=='true');
+});
 $('task-detail-close').addEventListener('click',()=>$('task-detail').close());
 $('task-detail').addEventListener('close',()=>{if(!$('task-detail').open)clearTaskDetail();});
 $('back-projects').addEventListener('click',()=>{
@@ -366,18 +439,18 @@ function resetFiles(){
  $('files-list').replaceChildren();$('files-task').textContent='';$('files-state').textContent='';
  $('files-limit').textContent='';
 }
-async function filesRequest(v,action,arg){
- checkFiles(v);
+async function filesRequest(v,action,arg,check=checkFiles){
+ check(v);
  const upload=action==='upload';
  const body=upload?new FormData():JSON.stringify({action,token,args:{task_id:v.taskId,...arg}});
  if(upload){body.append('task_id',v.taskId);body.append('token',token);body.append('file',arg);}
  const headers=upload?{}:{'Content-Type':'application/json'};
  const res=await fetch(FILE_API,{method:'POST',credentials:'omit',cache:'no-store',headers,body,signal:v.controller.signal});
- checkFiles(v);
+ check(v);
  if(res.status===423){showGate();throw Error('Sign in to continue.');}
- if(res.ok&&action==='download'){const blob=await res.blob();checkFiles(v);return blob;}
+ if(res.ok&&action==='download'){const blob=await res.blob();check(v);return blob;}
  const data=await res.json().catch(()=>({}));
- checkFiles(v);
+ check(v);
  if(!res.ok)throw Error(data.error||'Couldn’t complete this file request. Try again.');
  return data;
 }
@@ -399,7 +472,12 @@ function renderFiles(v){
  if(!v.files.length){list.append(element('li','No files attached yet.','empty'));return;}
  for(const file of v.files){
    const item=element('li','','file-row'),desc=element('div','','file-desc'),actions=element('div','','actions');
-   desc.append(element('strong',file.name),element('span',formatBytes(file.size),'sub'));
+   if(file.preview){
+     const open=fileButton(file.name,()=>getFile(v,file,true));
+     open.className='attachment-photo-link';
+     open.setAttribute('aria-label','View photo: '+file.name);desc.append(open);
+   }else desc.append(element('strong',file.name));
+   desc.append(element('span',formatBytes(file.size),'sub'));
    if(file.preview)actions.append(fileButton('View photo',()=>getFile(v,file,true)));
    actions.append(fileButton('Download',()=>getFile(v,file)));
    if(file.can_remove)actions.append(fileButton('Remove',async()=>{
