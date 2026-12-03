@@ -2,7 +2,7 @@
 const $=x=>document.getElementById(x);
 let projects=[];
 const TITLES={next:'Do next',waiting:'Waiting on',all:'Projects',done:'Done',everything:'All statuses'};
-let records=[],view='next',activeId='',inflight=new Set();
+let records=[],view='next',activeId='',projectFocus=null,detailId='',inflight=new Set();
 const notice=s=>{$('notice').textContent=s;};
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function niceDate(s){return s?new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T12:00:00Z')):''}
@@ -19,6 +19,7 @@ function setProjectControls(){
  const hidden=!projects.length;
  for(const id of ['quick-project-wrap','edit-project-wrap','project-filter-wrap'])$(id).hidden=hidden;
  $('views').querySelector('[data-view="all"]').hidden=hidden;
+ if(projectFocus!==null&&projectFocus!==''&&!projects.includes(projectFocus))projectFocus=null;
  if(hidden&&view==='all')selectView('next');
 }
 function setScope(){
@@ -53,7 +54,8 @@ async function call(action,args){
  return d;
 }
 function showGate(){
- generation++;token='';actor=null;roster=[];records=[];projects=[];inflight.clear();activeId='';
+ generation++;token='';actor=null;roster=[];records=[];projects=[];inflight.clear();activeId='';projectFocus=null;
+ clearTaskDetail();
  for(const id of ['add-form','edit-form','new-member',...authForms])$(id).reset();
  for(const id of ['account-status','unlock-error','edit-error','share-hint','team-feedback','notice'])$(id).textContent='';
  for(const id of ['workspace','lock','refresh','team-button'])$(id).hidden=true;
@@ -62,7 +64,7 @@ function showGate(){
  for(const id of ['quick-project','project','project-filter','quick-assignee','assignee'])$(id).replaceChildren();
  setScope();$('scope').value='all';
  resetFiles();
- for(const id of ['editor','team','files-dialog'])if($(id).open)$(id).close();
+ for(const id of ['editor','team','files-dialog','task-detail'])if($(id).open)$(id).close();
 }
 async function load(){
  const d=await request('/api/tasks');records=d.tasks;actor=d.actor;roster=d.roster??[];projects=d.projects??[];
@@ -84,41 +86,142 @@ function assignees(el,current=''){
 function confirmShare(id){return !id||id==='owner'||confirm('Share this task, including its notes, source link and attachments, with '+person(id)+'?');}
 
 function element(tag,text,classes){const el=document.createElement(tag);if(classes)el.className=classes;el.textContent=text;return el;}
+const STATUS_ORDER=['next','waiting','done'];
+function tasksInScope(tasks,scope){
+ const personId=scope.startsWith('member:')?scope.slice(7):'';
+ return tasks.filter(t=>personId?t.owner_id===personId||t.assignee_id===personId:scope==='all'||(scope==='mine'?t.owner_id==='owner'||t.assignee_id==='owner':t.owner_id!=='owner'||!!t.assignee_id));
+}
+function sortTasks(a,b){
+ return (a.due||'9999').localeCompare(b.due||'9999')||b.updated_at-a.updated_at;
+}
+function taskSummary(tasks){
+ const count=s=>tasks.filter(t=>t.status===s).length;
+ return count('next')+' to do · '+count('waiting')+' waiting · '+count('done')+' done';
+}
+function openProject(project){
+ if(project&&!projects.includes(project))return;
+ selectView('all');projectFocus=project;$('project-filter').value=project;
+ $('quick-project').value=project;
+ render();$('view-title').focus({preventScroll:true});$('view-title').scrollIntoView({block:'nearest'});
+}
+function renderProjects(host,tasks){
+ const grid=element('div','','project-grid'), day=localDate();
+ const keys=projects.concat(tasks.some(t=>!t.project)?['']:[]);
+ for(const project of keys){
+  const items=tasks.filter(t=>t.project===project);
+  const late=items.filter(t=>t.status!=='done'&&t.due&&t.due<day).length;
+  const btn=element('button','','project-tile');btn.type='button';
+  btn.append(element('span',project||'No project','project-title'),element('span',taskSummary(items),'project-summary'));
+  if(late)btn.append(element('span',late+' overdue','badge late'));
+  btn.addEventListener('click',()=>openProject(project));grid.append(btn);
+ }
+ host.append(grid);
+}
+function renderProjectTaskGroups(host,tasks){
+ for(const state of STATUS_ORDER){
+  const list=tasks.filter(t=>t.status===state).sort(sortTasks);
+  const group=element('section','','project-task-group');
+  group.append(element('h3',TITLES[state]+' · '+list.length,'group-title'));
+  if(!list.length)group.append(element('p','No tasks here.','group-empty'));
+  for(const t of list)group.append(row(t));
+  host.append(group);
+ }
+}
 function render(){
  const selected=$('project-filter').value;
  const scope=admin()?$('scope').value:'all';
  const personId=scope.startsWith('member:')?scope.slice(7):'';
- const inScope=t=>personId?t.owner_id===personId||t.assignee_id===personId:scope==='all'||(scope==='mine'?t.owner_id==='owner'||t.assignee_id==='owner':t.owner_id!=='owner'||!!t.assignee_id);
- const filtered=records.filter(t=>(!selected||t.project===selected)&&inScope(t));
- ['next','waiting','done'].forEach(v=>$(v+'-count').textContent=filtered.filter(t=>t.status===v).length);
- $('view-title').textContent=personId?person(personId)+' · '+TITLES[view]:TITLES[view];
- const shown=filtered.filter(t=>view==='everything'||(view==='all'?t.status!=='done':t.status===view)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||b.updated_at-a.updated_at);
+ const eligible=tasksInScope(records,scope);
+ const filtered=eligible.filter(t=>view==='all'?(projectFocus===null||t.project===projectFocus):(!selected||t.project===selected));
+ for(const v of STATUS_ORDER)$(v+'-count').textContent=filtered.filter(t=>t.status===v).length;
+ const showingProject=view==='all'&&projectFocus!==null;
+ $('back-projects').hidden=!showingProject;
+ $('view-title').textContent=showingProject?(projectFocus||'No project'):personId?person(personId)+' · '+TITLES[view]:TITLES[view];
+ const summary=$('view-summary');
+ summary.hidden=view!=='all';
+ summary.textContent=showingProject?taskSummary(filtered):'Choose a project to see all of its tasks.';
  const host=$('tasks');host.replaceChildren();
- if(!shown.length){host.append(element('p',personId?'No tasks for this person in this view.':view==='waiting'?'Nothing is waiting on someone right now.':view==='done'?'No completed tasks here yet.':'No tasks here yet. Add one above.','empty'));return;}
- if(view==='all'&&!selected){
-  for(const p of [...projects,'']){const tasks=shown.filter(t=>t.project===p);if(!tasks.length)continue;host.append(element('h3',p||'No project','group-title'));for(const t of tasks)host.append(row(t));}
- }else for(const t of shown)host.append(row(t));
+ if(view==='all'){
+  if(showingProject)renderProjectTaskGroups(host,filtered);
+  else renderProjects(host,eligible);
+ }else{
+  const shown=filtered.filter(t=>view==='everything'||t.status===view).sort(sortTasks);
+  if(!shown.length)host.append(element('p',personId?'No tasks for this person in this view.':view==='waiting'?'Nothing is waiting on someone right now.':view==='done'?'No completed tasks here yet.':'No tasks here yet. Add one above.','empty'));
+  else for(const t of shown)host.append(row(t));
+ }
+ if($('task-detail').open){
+  const open=records.find(t=>t.id===detailId);
+  if(open)renderTaskDetail(open);
+  else $('task-detail').close();
+ }
 }
+function taskDate(t){
+ if(!t.due)return {label:'',className:''};
+ const today=localDate(), late=t.status!=='done'&&t.due<today, now=t.status!=='done'&&t.due===today;
+ return {label:(late?'Overdue · ':now?'Today · ':t.status==='waiting'?'Follow up · ':'Due · ')+niceDate(t.due),className:late?'late':now?'today':''};
+}
+function taskPerson(t){
+ return t.assignee_id?'Assigned to '+person(t.assignee_id):t.owner_id!=='owner'?'Created by '+person(t.owner_id):'';
+}
+const canEdit=t=>admin()||t.owner_id===actor?.id;
+const doneLabel=t=>t.status==='done'?'Reopen':'Done';
+function toggleDone(t){return change(t,{status:t.status==='done'?'next':'done'});}
 function row(t){
  const node=$('task-row').content.cloneNode(true), q=cls=>node.querySelector('.'+cls);
- q('project').textContent=t.project;q('project').hidden=!t.project;node.querySelector('h3').textContent=t.title;
- const day=localDate(), date=q('date');date.hidden=!t.due;
- if(t.due){const late=t.status!=='done'&&t.due<day, now=t.status!=='done'&&t.due===day;date.classList.toggle('late',late);date.classList.toggle('today',now);date.textContent=(late?'Overdue · ':now?'Today · ':t.status==='waiting'?'Follow up · ':'Due · ')+niceDate(t.due);}
- const state=q('state');state.hidden=view!=='all'&&view!=='everything';state.textContent=TITLES[t.status];
- const wait=q('wait');wait.hidden=!t.waiting_on||t.status!=='waiting';wait.textContent='Waiting on '+t.waiting_on;
- const notes=q('notes');notes.hidden=!t.notes;notes.textContent=t.notes;
- const source=q('source');source.hidden=!t.source_url;if(t.source_url)source.href=t.source_url;
- const badge=q('team-badge');
- badge.hidden=t.owner_id==='owner'&&!t.assignee_id;
- badge.textContent=t.assignee_id?'Assigned to '+person(t.assignee_id):'Created by '+person(t.owner_id);
- const edit=q('edit-button');edit.hidden=!admin()&&t.owner_id!==actor?.id;
- const b=q('status-button'), done=q('done-button'), files=q('files-button');
+ const opener=q('task-open');opener.addEventListener('click',()=>openTaskDetail(t.id));
+ opener.setAttribute('aria-label','Open task: '+t.title);
+ q('tile-title').textContent=t.title;
+ const p=q('project');p.textContent=t.project;p.hidden=!t.project||view==='all';
+ const date=q('date'),d=taskDate(t);date.textContent=d.label;date.hidden=!d.label;if(d.className)date.classList.add(d.className);
+ const state=q('state');state.textContent=TITLES[t.status];state.hidden=view!=='everything';state.dataset.status=t.status;
+ const badge=q('team-badge'),who=taskPerson(t);badge.hidden=!who;badge.textContent=who;
+ const done=q('done-button'), files=q('files-button');
  files.addEventListener('click',()=>openFiles(t));
- edit.addEventListener('click',()=>editTask(t));b.hidden=t.status==='done';b.textContent=t.status==='waiting'?'Do next':'Waiting on';b.addEventListener('click',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
- done.textContent=t.status==='done'?'Reopen':'Done';done.addEventListener('click',()=>change(t,{status:t.status==='done'?'next':'done'}));
- for(const button of [edit,b,done,files]){button.disabled=inflight.has(t.id);button.setAttribute('aria-label',button.textContent+': '+t.title);}
+ done.textContent=doneLabel(t);done.addEventListener('click',()=>toggleDone(t));
+ for(const button of [done,files]){button.disabled=inflight.has(t.id);button.setAttribute('aria-label',button.textContent+': '+t.title);}
  return node;
 }
+function clearTaskDetail(){
+ detailId='';
+ for(const k of ['task-detail-meta','task-detail-fields','task-detail-actions'])$(k).replaceChildren();
+ $('task-detail-title').textContent='';
+}
+function openTaskDetail(id){
+ const t=records.find(row=>row.id===id);
+ if(!t)return;
+ detailId=id;renderTaskDetail(t);
+ if(!$('task-detail').open)$('task-detail').showModal();
+}
+function renderTaskDetail(t){
+ const root=$('task-detail'), meta=$('task-detail-meta'), body=$('task-detail-fields'), actions=$('task-detail-actions');
+ $('task-detail-title').textContent=t.title;
+ meta.replaceChildren(element('span',TITLES[t.status],'badge'));
+ const d=taskDate(t);
+ if(d.label)meta.append(element('span',d.label,'badge '+d.className));
+ body.replaceChildren();actions.replaceChildren();
+ function field(label,value){if(value)body.append(element('dt',label),element('dd',value));}
+ field('Project',t.project);field('People',taskPerson(t));field('Waiting on',t.waiting_on);
+ field('Notes',t.notes||'No notes yet.');
+ if(t.source_url){
+  let link;
+  try{const url=new URL(t.source_url);if(url.protocol==='https:'){link=element('a','Open source');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';}}catch{}
+  if(link){const dd=element('dd','');dd.append(link);body.append(element('dt','Reference'),dd);}
+ }
+ const action=(text,run,extra='')=>{
+  const btn=element('button',text,'action '+extra);btn.type='button';btn.disabled=inflight.has(t.id);
+  btn.addEventListener('click',run);actions.append(btn);
+ };
+ if(canEdit(t))action('Edit task',()=>{root.close();editTask(t);},'primary');
+ action('Files',()=>{root.close();openFiles(t);});
+ action(doneLabel(t),()=>toggleDone(t),'done-button');
+ if(t.status!=='done')action(t.status==='waiting'?'Move to do next':'Mark as waiting',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
+ if(t.project&&projects.includes(t.project))action('Open project',()=>{root.close();openProject(t.project);});
+}
+$('task-detail-close').addEventListener('click',()=>$('task-detail').close());
+$('task-detail').addEventListener('close',()=>{if(!$('task-detail').open)clearTaskDetail();});
+$('back-projects').addEventListener('click',()=>{
+ projectFocus=null;$('project-filter').value='';render();$('view-title').focus({preventScroll:true});
+});
 function replace(t){records=records.filter(x=>x.id!==t.id);records.push(t);}
 async function change(t,changes){
  if(inflight.has(t.id))return;
@@ -132,11 +235,11 @@ function editTask(t){
  $('editor').showModal();$('title').focus();
 }
 function selectView(value){
- view=value;
+ view=value;projectFocus=null;
  for(const tab of $('views').querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.view===value));
 }
-$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;selectView(b.dataset.view);render();});
-$('project-filter').addEventListener('change',render);
+$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;selectView(b.dataset.view);if(b.dataset.view==='all')$('project-filter').value='';render();});
+$('project-filter').addEventListener('change',()=>{if(view==='all')projectFocus=$('project-filter').value||null;render();});
 $('scope').addEventListener('change',()=>{if($('scope').value.startsWith('member:')){$('project-filter').value='';selectView('everything');}render();});
 $('unlock-form').addEventListener('submit',async e=>{
  e.preventDefault();if(authBusy)return;lockAuthForms(true);
