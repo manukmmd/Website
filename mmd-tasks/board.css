@@ -4,3 +4,13 @@
 @media (max-width:380px){.frame{width:calc(100% - 22px)}.tab{padding:.4rem .5rem;font-size:.84rem}.filter{min-width:0}.task{padding:.75rem}}
 
 .brand-logo{width:clamp(105px,19vw,190px);height:auto;display:block}.mark{display:none}@media(max-width:570px){.privacy{display:none}.brand{gap:.45rem}.brand>span{font-size:.88rem}.head-actions{gap:.3rem}.head-actions button{padding:.35rem .45rem;font-size:.88rem}}@media(max-width:380px){.brand>span{display:none}}
+
+#gate details{margin-top:1.25rem}
+#gate summary{cursor:pointer;color:#fff}
+#member-login,#new-member{display:grid;gap:.5rem;margin:.75rem 0}
+#scope-wrap{margin-bottom:.75rem;max-width:18rem}
+#share-hint,#member-result{margin:.65rem 0}
+#roster .task{margin-top:.65rem}
+#team .actions{flex-wrap:wrap}
+#team .task-body{overflow-wrap:anywhere}
+@media(min-width:760px){form.quick{grid-template-columns:2fr 1fr 1fr auto}}

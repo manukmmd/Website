@@ -10,24 +10,53 @@ function options(el,all=false){if(all)el.add(new Option('All projects',''));PROJ
 options($('quick-project'));options($('project'));options($('project-filter'),true);
 $('today').textContent=new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'Australia/Sydney'}).format(new Date());
 const API='https://mmd-task-board.steadyolive4096.chatgpt.site/mmd-web/v1';
-let token='';
+let token='', actor=null, roster=[], generation=0;
+const admin=()=>actor?.role==='admin';
 async function request(path,method='GET',data){
  const options=path==='/api/unlock' ? {action:'unlock',args:data} : path==='/api/tasks'&&method==='GET' ? {action:'list_tasks'} : path==='/api/tasks'&&method==='POST' ? {action:'add_task',args:data} : {action:'update_task',args:{id:path.split('/').at(-1),changes:data}};
- const res=await fetch(API,{method:'POST',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({...options,token})});
+ return call(options.action,options.args);
+}
+async function call(action,args){
+ const start=generation;
+ const res=await fetch(API,{method:'POST',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({action,args,token})});
  const d=await res.json().catch(()=>({}));
+ if(start!==generation)throw Error('The board was locked.');
  if(res.status===423){showGate();throw Error(d.error||'Board locked.');}
  if(!res.ok)throw Error(d.error||'Couldn’t save the change. Try again.');
- if(options.action==='unlock')token=d.token||'';
+ if(action==='unlock'||action==='member_signin')token=d.token||'';
  return d;
 }
-function showGate(){token="";records=[];$('workspace').hidden=true;$('lock').hidden=true;$('refresh').hidden=true;$('gate').hidden=false;$('tasks').replaceChildren();if($('editor').open)$('editor').close();}
-async function load(){
- const d=await request('/api/tasks');records=d.tasks;$('gate').hidden=true;$('workspace').hidden=false;$('lock').hidden=false;$('refresh').hidden=false;render();notice('');
+function showGate(){
+ generation++;token='';actor=null;roster=[];records=[];inflight.clear();
+ for(const id of ['workspace','lock','refresh','team-button'])$(id).hidden=true;
+ for(const id of ['pin','member-key','issued-key'])$(id).value='';
+ $('gate').hidden=false;$('tasks').replaceChildren();$('roster').replaceChildren();$('member-result').hidden=true;
+ for(const id of ['editor','team'])if($(id).open)$(id).close();
 }
+async function load(){
+ const d=await request('/api/tasks');records=d.tasks;actor=d.actor;roster=d.roster??[];
+ $('gate').hidden=true;$('workspace').hidden=false;$('lock').hidden=false;$('refresh').hidden=false;
+ $('team-button').hidden=!admin();$('scope-wrap').hidden=!admin();
+ $('account-status').textContent=admin()?'Maz · Administrator':actor.label+' · Team member';
+ assignees($('quick-assignee'));render();notice('');
+}
+function person(id){
+ return id==='owner'?'Maz':id===actor?.id?actor.label:roster.find(m=>m.id===id)?.display_name||'Team member';
+}
+function assignees(el,current=''){
+ el.replaceChildren(new Option('No assignee',''));
+ for(const m of admin()?roster.filter(m=>m.active):[{display_name:'Maz (admin)',id:'owner'}])
+   el.add(new Option(m.display_name,m.id));
+ if(current&&!Array.from(el.options).some(o=>o.value===current))el.add(new Option(person(current)+' (current)',current));
+ el.value=current;
+}
+function confirmShare(id){return !id||id==='owner'||confirm('Share this task, including its notes and source link, with '+person(id)+'?');}
+
 function element(tag,text,classes){const el=document.createElement(tag);if(classes)el.className=classes;el.textContent=text;return el;}
 function render(){
  const selected=$('project-filter').value;
- const filtered=records.filter(t=>!selected||t.project===selected);
+ const scope=admin()?$('scope').value:'all';
+ const filtered=records.filter(t=>(!selected||t.project===selected)&&(scope==='all'||(scope==='mine'?t.owner_id==='owner'||t.assignee_id==='owner':t.owner_id!=='owner'||!!t.assignee_id)));
  ['next','waiting','done'].forEach(v=>$(v+'-count').textContent=filtered.filter(t=>t.status===v).length);
  $('view-title').textContent=TITLES[view];
  const shown=filtered.filter(t=>view==='all'?t.status!=='done':t.status===view).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||b.updated_at-a.updated_at);
@@ -46,7 +75,11 @@ function row(t){
  const wait=q('wait');wait.hidden=!t.waiting_on||t.status!=='waiting';wait.textContent='Waiting on '+t.waiting_on;
  const notes=q('notes');notes.hidden=!t.notes;notes.textContent=t.notes;
  const source=q('source');source.hidden=!t.source_url;if(t.source_url)source.href=t.source_url;
- const edit=q('edit-button'), b=q('status-button'), done=q('done-button');
+ const badge=q('team-badge');
+ badge.hidden=t.owner_id==='owner'&&!t.assignee_id;
+ badge.textContent=t.assignee_id?'Assigned to '+person(t.assignee_id):'Created by '+person(t.owner_id);
+ const edit=q('edit-button');edit.hidden=!admin()&&t.owner_id!==actor?.id;
+ const b=q('status-button'), done=q('done-button');
  edit.addEventListener('click',()=>editTask(t));b.hidden=t.status==='done';b.textContent=t.status==='waiting'?'Do next':'Waiting on';b.addEventListener('click',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
  done.textContent=t.status==='done'?'Reopen':'Done';done.addEventListener('click',()=>change(t,{status:t.status==='done'?'next':'done'}));
  for(const button of [edit,b,done]){button.disabled=inflight.has(t.id);button.setAttribute('aria-label',button.textContent+': '+t.title);}
@@ -60,27 +93,73 @@ async function change(t,changes){
 function editTask(t){
  activeId=t.id;$('edit-error').textContent='';
  for(const k of ['title','project','status','due','waiting_on','notes','source_url'])$(k).value=t[k]||'';
+ assignees($('assignee'),t.assignee_id);
+ $('share-hint').textContent=t.assignee_id&&t.assignee_id!=='owner'?'The assignee can read this task, including its notes and source link.':admin()&&t.owner_id!=='owner'?'The task creator can read updates to this task.':'';
  $('editor').showModal();$('title').focus();
 }
 $('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;for(const el of $('views').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===b));render();});
 $('project-filter').addEventListener('change',render);
+$('scope').addEventListener('change',render);
 $('unlock-form').addEventListener('submit',async e=>{
  e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;
  $('unlock-error').textContent='';
- try{await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
+ try{$('scope').value='mine';await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
  catch(err){$('unlock-error').textContent=err.message;}finally{b.disabled=false;}
 });
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{await load();notice('Board is up to date.');}catch(e){notice(e.message);}finally{b.disabled=false;}});
 $('lock').addEventListener('click',()=>{showGate();notice('');$('pin').focus();});
 $('add-form').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;
- try{const d=await request('/api/tasks','POST',Object.fromEntries(new FormData(f)));replace(d.task);$('quick-title').value='';if($('project-filter').value&&$('project-filter').value!==d.task.project)$('project-filter').value=d.task.project;if(view==='done'||view==='waiting')$('views').querySelector('[data-view="next"]').click();else render();notice('Added: '+d.task.title);$('quick-title').focus();}
+ try{const data=Object.fromEntries(new FormData(f));if(!confirmShare(data.assignee_id))return;
+ const d=await request('/api/tasks','POST',data);replace(d.task);$('quick-title').value='';if($('project-filter').value&&$('project-filter').value!==d.task.project)$('project-filter').value=d.task.project;if(view==='done'||view==='waiting')$('views').querySelector('[data-view="next"]').click();else render();notice('Added: '+d.task.title);$('quick-title').focus();}
  catch(err){notice(err.message);}finally{b.disabled=false;}
 });
 $('cancel-edit').addEventListener('click',()=>$('editor').close());
 $('edit-form').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type="submit"]');b.disabled=true;$('edit-error').textContent='';
- try{const d=await request('/api/tasks/'+activeId,'PATCH',Object.fromEntries(new FormData(f)));replace(d.task);$('editor').close();render();notice('Saved: '+d.task.title);}catch(err){$('edit-error').textContent=err.message;}finally{b.disabled=false;}
+ try{const data=Object.fromEntries(new FormData(f)),before=records.find(r=>r.id===activeId);
+ if(data.assignee_id===before?.assignee_id)delete data.assignee_id;
+ else if(!confirmShare(data.assignee_id))return;
+ const d=await request('/api/tasks/'+activeId,'PATCH',data);replace(d.task);$('editor').close();render();notice('Saved: '+d.task.title);}catch(err){$('edit-error').textContent=err.message;}finally{b.disabled=false;}
 });
+$('member-login').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;$('unlock-error').textContent='';
+ try{await call('member_signin',Object.fromEntries(new FormData(f)));f.reset();await load();$('quick-title').focus();}
+ catch(err){$('unlock-error').textContent=err.message;}finally{b.disabled=false;}
+});
+const teamMessage=text=>{$('team-feedback').textContent=text;};
+function clearKey(){$('issued-key').value='';$('member-result').hidden=true;}
+function issued(d){$('issued-key').value=d.key;$('member-result').hidden=false;teamMessage('Access ready for '+d.member.username+'. Nothing was sent.');}
+function renderRoster(){
+ const root=$('roster');root.replaceChildren();
+ if(!roster.length)root.append(element('p','No team accounts yet.','empty'));
+ for(const m of roster){
+   const card=element('article','','task'),info=element('div','','task-body'),actions=element('div','','actions');
+   info.append(element('h3',m.display_name),element('p',m.username+(m.active?' · Active':' · Disabled')));
+   for(const [action,label] of m.active?[['member_rotate','Reset key'],['member_disable','Disable access']]:[['member_rotate','Enable with new key']]){
+     const b=element('button',label,'action');b.type='button';
+     b.addEventListener('click',async()=>{
+       if(!confirm(label+' for '+m.display_name+'? Any current session for this account will end.'))return;
+       b.disabled=true;clearKey();teamMessage('');
+       try{const d=await call(action,{id:m.id});await load();renderRoster();if(d.key)issued(d);else teamMessage('Access disabled.');}
+       catch(err){teamMessage(err.message);}finally{b.disabled=false;}
+     });actions.append(b);
+   }
+   card.append(info,actions);root.append(card);
+ }
+}
+$('team-button').addEventListener('click',()=>{clearKey();teamMessage('');renderRoster();$('team').showModal();});
+$('close-team').addEventListener('click',()=>$('team').close());
+$('team').addEventListener('close',clearKey);
+$('new-member').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;clearKey();teamMessage('');
+ try{const d=await call('member_add',Object.fromEntries(new FormData(f)));f.reset();await load();renderRoster();issued(d);}
+ catch(err){teamMessage(err.message);}finally{b.disabled=false;}
+});
+$('copy-key').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('issued-key').value);teamMessage('Access key copied.');}
+ catch{$('issued-key').select();teamMessage('Select and copy the access key.');}
+});
+
 showGate();
 window.addEventListener('pageshow',e=>{if(e.persisted&&token)load().catch(err=>{if($('gate').hidden)notice(err.message);});});
