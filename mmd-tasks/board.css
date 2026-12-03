@@ -14,3 +14,9 @@
 #team .actions{flex-wrap:wrap}
 #team .task-body{overflow-wrap:anywhere}
 @media(min-width:760px){form.quick{grid-template-columns:2fr 1fr 1fr auto}}
+
+.project-access{margin-top:.65rem}
+.project-access summary{cursor:pointer}
+.project-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.35rem;margin:.5rem 0}
+.project-choices label{display:flex;gap:.5rem;align-items:center;min-height:2rem;margin:0}
+.project-choices input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--mint)}

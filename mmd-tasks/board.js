@@ -1,13 +1,35 @@
 'use strict';
 const $=x=>document.getElementById(x);
-const PROJECTS=['MMD','Workshop','Wedding','Loo Review','Salvation','Finance','Other'];
-const TITLES={next:'Do next',waiting:'Waiting on',all:'Projects',done:'Done'};
+let projects=[];
+const TITLES={next:'Do next',waiting:'Waiting on',all:'Projects',done:'Done',everything:'All statuses'};
 let records=[],view='next',activeId='',inflight=new Set();
 const notice=s=>{$('notice').textContent=s;};
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function niceDate(s){return s?new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T12:00:00Z')):''}
-function options(el,all=false){if(all)el.add(new Option('All projects',''));PROJECTS.forEach(p=>el.add(new Option(p,p)));}
-options($('quick-project'));options($('project'));options($('project-filter'),true);
+function projectOptions(el,filter=false,preferDefault=false){
+ const before=el.options.length?el.value:null;
+ el.replaceChildren(new Option(filter?'All projects':'No project',''));
+ for(const project of projects)el.add(new Option(project,project));
+ el.value=before&&projects.includes(before)?before:preferDefault&&before===null&&projects.includes('MMD')?'MMD':'';
+}
+function setProjectControls(){
+ projectOptions($('quick-project'),false,admin());
+ projectOptions($('project'));
+ projectOptions($('project-filter'),true);
+ const hidden=!projects.length;
+ for(const id of ['quick-project-wrap','edit-project-wrap','project-filter-wrap'])$(id).hidden=hidden;
+ $('views').querySelector('[data-view="all"]').hidden=hidden;
+ if(hidden&&view==='all')selectView('next');
+}
+function setScope(){
+ const old=$('scope').value;
+ for(const option of $('scope').querySelectorAll('[data-member]'))option.remove();
+ for(const m of roster){
+   const option=new Option(m.display_name,'member:'+m.id);
+   option.dataset.member='yes';$('scope').add(option);
+ }
+ $('scope').value=Array.from($('scope').options).some(o=>o.value===old)?old:'all';
+}
 $('today').textContent=new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'Australia/Sydney'}).format(new Date());
 const API='https://mmd-task-board.steadyolive4096.chatgpt.site/mmd-web/v1';
 let token='', actor=null, roster=[], generation=0, authBusy=false;
@@ -29,20 +51,22 @@ async function call(action,args){
  return d;
 }
 function showGate(){
- generation++;token='';actor=null;roster=[];records=[];inflight.clear();activeId='';
+ generation++;token='';actor=null;roster=[];records=[];projects=[];inflight.clear();activeId='';
  for(const id of ['add-form','edit-form','new-member',...authForms])$(id).reset();
  for(const id of ['account-status','unlock-error','edit-error','share-hint','team-feedback','notice'])$(id).textContent='';
  for(const id of ['workspace','lock','refresh','team-button'])$(id).hidden=true;
  for(const id of ['pin','member-key','issued-key'])$(id).value='';
  $('gate').hidden=false;$('tasks').replaceChildren();$('roster').replaceChildren();$('member-result').hidden=true;
+ for(const id of ['quick-project','project','project-filter','quick-assignee','assignee'])$(id).replaceChildren();
+ setScope();$('scope').value='all';
  for(const id of ['editor','team'])if($(id).open)$(id).close();
 }
 async function load(){
- const d=await request('/api/tasks');records=d.tasks;actor=d.actor;roster=d.roster??[];
+ const d=await request('/api/tasks');records=d.tasks;actor=d.actor;roster=d.roster??[];projects=d.projects??[];
  $('gate').hidden=true;$('workspace').hidden=false;$('lock').hidden=false;$('refresh').hidden=false;
  $('team-button').hidden=!admin();$('scope-wrap').hidden=!admin();
  $('account-status').textContent=admin()?'Maz · Administrator':actor.label+' · Team member';
- assignees($('quick-assignee'));render();notice('');
+ assignees($('quick-assignee'));setProjectControls();setScope();render();notice('');
 }
 function person(id){
  return id==='owner'?'Maz':id===actor?.id?actor.label:roster.find(m=>m.id===id)?.display_name||'Team member';
@@ -60,22 +84,24 @@ function element(tag,text,classes){const el=document.createElement(tag);if(class
 function render(){
  const selected=$('project-filter').value;
  const scope=admin()?$('scope').value:'all';
- const filtered=records.filter(t=>(!selected||t.project===selected)&&(scope==='all'||(scope==='mine'?t.owner_id==='owner'||t.assignee_id==='owner':t.owner_id!=='owner'||!!t.assignee_id)));
+ const personId=scope.startsWith('member:')?scope.slice(7):'';
+ const inScope=t=>personId?t.owner_id===personId||t.assignee_id===personId:scope==='all'||(scope==='mine'?t.owner_id==='owner'||t.assignee_id==='owner':t.owner_id!=='owner'||!!t.assignee_id);
+ const filtered=records.filter(t=>(!selected||t.project===selected)&&inScope(t));
  ['next','waiting','done'].forEach(v=>$(v+'-count').textContent=filtered.filter(t=>t.status===v).length);
- $('view-title').textContent=TITLES[view];
- const shown=filtered.filter(t=>view==='all'?t.status!=='done':t.status===view).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||b.updated_at-a.updated_at);
+ $('view-title').textContent=personId?person(personId)+' · '+TITLES[view]:TITLES[view];
+ const shown=filtered.filter(t=>view==='everything'||(view==='all'?t.status!=='done':t.status===view)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||b.updated_at-a.updated_at);
  const host=$('tasks');host.replaceChildren();
- if(!shown.length){host.append(element('p',view==='waiting'?'Nothing is waiting on someone right now.':view==='done'?'No completed tasks here yet.':'No tasks here yet. Add one above.','empty'));return;}
+ if(!shown.length){host.append(element('p',personId?'No tasks for this person in this view.':view==='waiting'?'Nothing is waiting on someone right now.':view==='done'?'No completed tasks here yet.':'No tasks here yet. Add one above.','empty'));return;}
  if(view==='all'&&!selected){
-  for(const p of PROJECTS){const tasks=shown.filter(t=>t.project===p);if(!tasks.length)continue;host.append(element('h3',p,'group-title'));for(const t of tasks)host.append(row(t));}
+  for(const p of [...projects,'']){const tasks=shown.filter(t=>t.project===p);if(!tasks.length)continue;host.append(element('h3',p||'No project','group-title'));for(const t of tasks)host.append(row(t));}
  }else for(const t of shown)host.append(row(t));
 }
 function row(t){
  const node=$('task-row').content.cloneNode(true), q=cls=>node.querySelector('.'+cls);
- q('project').textContent=t.project;node.querySelector('h3').textContent=t.title;
+ q('project').textContent=t.project;q('project').hidden=!t.project;node.querySelector('h3').textContent=t.title;
  const day=localDate(), date=q('date');date.hidden=!t.due;
  if(t.due){const late=t.status!=='done'&&t.due<day, now=t.status!=='done'&&t.due===day;date.classList.toggle('late',late);date.classList.toggle('today',now);date.textContent=(late?'Overdue · ':now?'Today · ':t.status==='waiting'?'Follow up · ':'Due · ')+niceDate(t.due);}
- const state=q('state');state.hidden=view!=='all';state.textContent=TITLES[t.status];
+ const state=q('state');state.hidden=view!=='all'&&view!=='everything';state.textContent=TITLES[t.status];
  const wait=q('wait');wait.hidden=!t.waiting_on||t.status!=='waiting';wait.textContent='Waiting on '+t.waiting_on;
  const notes=q('notes');notes.hidden=!t.notes;notes.textContent=t.notes;
  const source=q('source');source.hidden=!t.source_url;if(t.source_url)source.href=t.source_url;
@@ -101,13 +127,17 @@ function editTask(t){
  $('share-hint').textContent=t.assignee_id&&t.assignee_id!=='owner'?'The assignee can read this task, including its notes and source link.':admin()&&t.owner_id!=='owner'?'The task creator can read updates to this task.':'';
  $('editor').showModal();$('title').focus();
 }
-$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;for(const el of $('views').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===b));render();});
+function selectView(value){
+ view=value;
+ for(const tab of $('views').querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.view===value));
+}
+$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;selectView(b.dataset.view);render();});
 $('project-filter').addEventListener('change',render);
-$('scope').addEventListener('change',render);
+$('scope').addEventListener('change',()=>{if($('scope').value.startsWith('member:')){$('project-filter').value='';selectView('everything');}render();});
 $('unlock-form').addEventListener('submit',async e=>{
  e.preventDefault();if(authBusy)return;lockAuthForms(true);
  $('unlock-error').textContent='';
- try{$('scope').value='mine';await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
+ try{$('scope').value='all';selectView('next');await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
  catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
 });
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{await load();notice('Board is up to date.');}catch(e){notice(e.message);}finally{b.disabled=false;}});
@@ -122,6 +152,7 @@ $('cancel-edit').addEventListener('click',()=>$('editor').close());
 $('edit-form').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type="submit"]');b.disabled=true;$('edit-error').textContent='';
  try{const data=Object.fromEntries(new FormData(f)),before=records.find(r=>r.id===activeId);
+ if(!admin()&&data.project===before?.project)delete data.project;
  if(data.assignee_id===before?.assignee_id)delete data.assignee_id;
  else if(!confirmShare(data.assignee_id))return;
  const d=await request('/api/tasks/'+activeId,'PATCH',data);replace(d.task);$('editor').close();render();notice('Saved: '+d.task.title);}catch(err){$('edit-error').textContent=err.message;}finally{b.disabled=false;}
@@ -151,6 +182,28 @@ function renderRoster(){
  for(const m of roster){
    const card=element('article','','task'),info=element('div','','task-body'),actions=element('div','','actions');
    info.append(element('h3',m.display_name),element('p',m.username+(m.active?' · Active':' · Disabled')));
+   const v=element('button','View tasks','action');v.type='button';
+   v.addEventListener('click',()=>{
+     $('scope').value='member:'+m.id;$('project-filter').value='';selectView('everything');
+     $('team').close();render();$('view-title').scrollIntoView({block:'nearest'});
+   });actions.append(v);
+   const details=document.createElement('details');details.className='project-access';
+   const summary=element('summary','Project access · '+(m.projects?.length||0)+' allowed');details.append(summary);
+   const form=document.createElement('form'), choices=element('div','','project-choices');
+   for(const p of projects){
+     const label=document.createElement('label'), box=document.createElement('input');
+     box.type='checkbox';box.name='projects';box.value=p;box.checked=(m.projects||[]).includes(p);
+     label.append(box,document.createTextNode(p));choices.append(label);
+   }
+   const save=element('button','Save project access','action');save.type='submit';
+   form.append(choices,save);details.append(form);info.append(details);
+   form.addEventListener('submit',async e=>{
+     e.preventDefault();save.disabled=true;teamMessage('');
+     try{
+       await call('member_projects',{id:m.id,projects:new FormData(form).getAll('projects')});
+       await load();renderRoster();teamMessage('Project access saved for '+m.display_name+'.');
+     }catch(err){teamMessage(err.message);}finally{save.disabled=false;}
+   });
    for(const [action,label] of m.active?[['member_rotate','Reset key'],['member_disable','Disable access']]:[['member_rotate','Enable with new key']]){
      const b=element('button',label,'action');b.type='button';
      b.addEventListener('click',async()=>{
