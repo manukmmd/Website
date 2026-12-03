@@ -27,7 +27,9 @@ async function call(action,args){
  return d;
 }
 function showGate(){
- generation++;token='';actor=null;roster=[];records=[];inflight.clear();
+ generation++;token='';actor=null;roster=[];records=[];inflight.clear();activeId='';
+ for(const id of ['add-form','edit-form','new-member','member-login'])$(id).reset();
+ for(const id of ['account-status','unlock-error','edit-error','share-hint','team-feedback','notice'])$(id).textContent='';
  for(const id of ['workspace','lock','refresh','team-button'])$(id).hidden=true;
  for(const id of ['pin','member-key','issued-key'])$(id).value='';
  $('gate').hidden=false;$('tasks').replaceChildren();$('roster').replaceChildren();$('member-result').hidden=true;
