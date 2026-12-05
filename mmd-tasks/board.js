@@ -72,11 +72,14 @@ function showGate(){
  for(const id of ['editor','team','files-dialog','task-detail'])if($(id).open)$(id).close();
 }
 async function load(){
+ const entering=!$('gate').hidden;
  const d=await request('/api/tasks');records=d.tasks;actor=d.actor;roster=d.roster??[];projects=d.projects??[];
  $('gate').hidden=true;$('workspace').hidden=false;$('lock').hidden=false;$('refresh').hidden=false;
  $('team-button').hidden=!admin();$('scope-wrap').hidden=!admin();
  $('account-status').textContent=admin()?'Maz · Administrator':actor.label+' · Team member';
- assignees($('quick-assignee'));setProjectControls();setScope();render();notice('');
+ assignees($('quick-assignee'));setProjectControls();setScope();
+ if(entering&&!admin()&&projects.length===1)openProject(projects[0],false);else render();
+ notice('');
 }
 function person(id){
  return id==='owner'?'Maz':id===actor?.id?actor.label:roster.find(m=>m.id===id)?.display_name||'Team member';
@@ -103,11 +106,11 @@ function taskSummary(tasks){
  const count=s=>tasks.filter(t=>t.status===s).length;
  return count('next')+' to do · '+count('waiting')+' waiting · '+count('done')+' done';
 }
-function openProject(project){
+function openProject(project,focus=true){
  if(project&&!projects.includes(project))return;
  selectView('all');projectFocus=project;$('project-filter').value=project;
  $('quick-project').value=project;
- render();$('view-title').focus({preventScroll:true});$('view-title').scrollIntoView({block:'nearest'});
+ render();if(focus){$('view-title').focus({preventScroll:true});$('view-title').scrollIntoView({block:'nearest'});}
 }
 function renderProjects(host,tasks){
  const grid=element('div','','project-grid'), day=localDate();
@@ -147,8 +150,10 @@ function render(){
  summary.textContent=showingProject?taskSummary(filtered):'Choose a project to see all of its tasks.';
  const host=$('tasks');host.replaceChildren();
  if(view==='all'){
-  if(showingProject)renderProjectTaskGroups(host,filtered);
-  else renderProjects(host,eligible);
+  if(showingProject){
+   if(!admin()&&!filtered.length)host.append(element('p','No tasks have been shared with you in this project yet. Tasks assigned to you or added by you appear here.','empty'));
+   else renderProjectTaskGroups(host,filtered);
+  }else renderProjects(host,eligible);
  }else{
   const shown=filtered.filter(t=>view==='everything'||t.status===view).sort(sortTasks);
   if(!shown.length)host.append(element('p',personId?'No tasks for this person in this view.':view==='waiting'?'Nothing is waiting on someone right now.':view==='done'?'No completed tasks here yet.':'No tasks here yet. Add one above.','empty'));
