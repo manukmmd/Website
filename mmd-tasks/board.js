@@ -415,6 +415,24 @@ function renderRoster(){
      }catch(err){teamMessage(err.message);}finally{save.disabled=false;}
    });
    if(m.active){
+     const pinDetails=document.createElement('details');
+     pinDetails.className='project-access';
+     pinDetails.append(element('summary','Set PIN directly'));
+     const pinForm=document.createElement('form'), pinBox=document.createElement('input');
+     pinBox.type='password';pinBox.inputMode='numeric';pinBox.pattern='[0-9]{6}';
+     pinBox.minLength=6;pinBox.maxLength=6;pinBox.required=true;pinBox.autocomplete='new-password';
+     const pinLabel=element('label','New six-digit PIN for '+m.display_name);pinLabel.append(pinBox);
+     const pinSubmit=element('button','Save PIN','action');pinSubmit.type='submit';
+     pinForm.append(element('p','This replaces their PIN, ends existing sessions and cancels their old access key.'),pinLabel,pinSubmit);
+     pinDetails.append(pinForm);info.append(pinDetails);
+     pinForm.addEventListener('submit',async e=>{
+       e.preventDefault();pinSubmit.disabled=true;teamMessage('');
+       try{
+         await call('member_set_pin',{id:m.id,pin:pinBox.value});
+         pinForm.reset();pinDetails.open=false;clearKey();
+         teamMessage('PIN set for '+m.display_name+'. Their old access key no longer works.');
+       }catch(err){teamMessage(err.message);}finally{pinSubmit.disabled=false;}
+     });
      const linkButton=element('button','Copy PIN link','action');linkButton.type='button';
      linkButton.addEventListener('click',async()=>{
        const link=shortcutFor(m.username);
@@ -598,6 +616,7 @@ function configurePinEntry(){
  pin.pattern=linkedMember?'[0-9]{6}':'[0-9]{4}|[0-9]{6}';
  pin.minLength=linkedMember?6:4;pin.maxLength=6;pin.placeholder='';
  entry.querySelector('summary').textContent=linkedMember?'Set up or reset your PIN':'Set up or switch account';
+ if(linkedMember==='nayomi'){entry.hidden=true;return;}
  if(linkedMember){
    $('member-pin-login').hidden=true;
    const setup=$('member-pin-setup').closest('details');setup.open=true;
