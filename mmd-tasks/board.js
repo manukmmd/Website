@@ -69,7 +69,7 @@ function showGate(){
  for(const id of ['quick-project','project','project-filter','quick-assignee','assignee'])$(id).replaceChildren();
  setScope();$('scope').value='all';
  resetFiles();
- for(const id of ['editor','team','files-dialog','task-detail'])if($(id).open)$(id).close();
+ for(const id of ['editor','team','files-dialog','task-detail','project-share-dialog'])if($(id)?.open)$(id).close();
 }
 async function load(){
  const entering=!$('gate').hidden;
@@ -144,6 +144,7 @@ function render(){
  for(const v of STATUS_ORDER)$(v+'-count').textContent=filtered.filter(t=>t.status===v).length;
  const showingProject=view==='all'&&projectFocus!==null;
  $('back-projects').hidden=!showingProject;
+ $('share-project-button').hidden=!(admin()&&showingProject&&projectFocus);
  $('view-title').textContent=showingProject?(projectFocus||'No project'):personId?person(personId)+' · '+TITLES[view]:TITLES[view];
  const summary=$('view-summary');
  summary.hidden=view!=='all';
@@ -176,6 +177,7 @@ function taskPerson(t){
 const canEdit=t=>admin()||t.owner_id===actor?.id;
 const doneLabel=t=>t.status==='done'?'Reopen':'Done';
 function toggleDone(t){return change(t,{status:t.status==='done'?'next':'done'});}
+function canUpdateStatus(t){return admin()||actor?.id===t.owner_id||actor?.id===t.assignee_id;}
 function row(t){
  const node=$('task-row').content.cloneNode(true), q=cls=>node.querySelector('.'+cls);
  const opener=q('task-open');opener.addEventListener('click',()=>openTaskDetail(t.id));
@@ -187,7 +189,7 @@ function row(t){
  const badge=q('team-badge'),who=taskPerson(t);badge.hidden=!who;badge.textContent=who;
  const done=q('done-button'), files=q('files-button');
  files.addEventListener('click',()=>openFiles(t));
- done.textContent=doneLabel(t);done.addEventListener('click',()=>toggleDone(t));
+ done.textContent=doneLabel(t);done.hidden=!canUpdateStatus(t);done.addEventListener('click',()=>toggleDone(t));
  for(const button of [done,files]){button.disabled=inflight.has(t.id);button.setAttribute('aria-label',button.textContent+': '+t.title);}
  return node;
 }
@@ -224,8 +226,10 @@ function renderTaskDetail(t){
  };
  if(canEdit(t))action('Edit task',()=>{root.close();editTask(t);},'primary');
  action('Files',()=>{root.close();openFiles(t);});
- action(doneLabel(t),()=>toggleDone(t),'done-button');
- if(t.status!=='done')action(t.status==='waiting'?'Move to do next':'Mark as waiting',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
+ if(canUpdateStatus(t)){
+  action(doneLabel(t),()=>toggleDone(t),'done-button');
+  if(t.status!=='done')action(t.status==='waiting'?'Move to do next':'Mark as waiting',()=>change(t,{status:t.status==='waiting'?'next':'waiting'}));
+ }else meta.append(element('span','Shared · View only','badge'));
  if(t.project&&projects.includes(t.project))action('Open project',()=>{root.close();openProject(t.project);});
 }
 function setPhotoZoom(enlarged){
@@ -613,6 +617,44 @@ function configurePinEntry(){
    }
  }
 }
+function initProjectSharing(){
+ const button=element('button','Share project','secondary');
+ button.id='share-project-button';button.type='button';button.hidden=true;
+ $('back-projects').after(button);
+ const dialog=document.createElement('dialog');
+ dialog.id='project-share-dialog';dialog.setAttribute('aria-labelledby','project-share-title');
+ document.body.append(dialog);
+ button.addEventListener('click',()=>{
+  const project=projectFocus;
+  if(!admin()||!project||!projects.includes(project))return;
+  const head=element('div','','modal-head'),title=element('h2','Share '+project);
+  title.id='project-share-title';
+  const cancel=element('button','Cancel','secondary');cancel.type='button';
+  cancel.addEventListener('click',()=>dialog.close());head.append(title,cancel);
+  const form=document.createElement('form');
+  const desc=element('p','Selected people can view your current and future tasks in this project, including notes, links and attachments. This does not assign tasks or share tasks created by other team members.','sub');
+  const choices=element('div','','project-choices');
+  const members=roster.filter(m=>m.active);
+  for(const m of members){
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.name='members';input.value=m.id;input.checked=(m.shared_projects??[]).includes(project);
+    label.append(input,document.createTextNode(m.display_name));choices.append(label);
+  }
+  const feedback=element('p','','feedback');feedback.setAttribute('role','status');
+  const save=element('button','Save sharing','primary');save.type='submit';save.disabled=!members.length;
+  form.append(desc,choices,feedback,save);
+  if(!members.length)feedback.textContent='Add an active team member first.';
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();save.disabled=true;feedback.textContent='';
+   try{
+     const result=await call('project_share',{project,members:new FormData(form).getAll('members')});
+     dialog.close();await load();notice('Sharing saved for '+result.project+'.');
+   }catch(err){feedback.textContent=err.message;}finally{save.disabled=false;}
+  });
+  dialog.replaceChildren(head,form);dialog.showModal();
+ });
+}
 configurePinEntry();
+initProjectSharing();
 showGate();
 window.addEventListener('pageshow',e=>{if(e.persisted&&token)load().catch(err=>{if($('gate').hidden)notice(err.message);});});
