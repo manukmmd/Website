@@ -39,6 +39,24 @@ let token='', actor=null, roster=[], generation=0, authBusy=false;
 const authForms=['unlock-form','member-pin-login','member-pin-setup','member-login'];
 function lockAuthForms(locked){authBusy=locked;for(const id of authForms)$(id).querySelector('button').disabled=locked;}
 const admin=()=>actor?.role==='admin';
+const identityQuery=new URLSearchParams(window.location.search);
+const isWeddingLink=identityQuery.get('entry')==='wedding';
+const explicitMember=(isWeddingLink?'nayomi':identityQuery.get('member')||'').trim().toLowerCase();
+const validMember=/^[a-z0-9][a-z0-9_-]{2,31}$/;
+const linkedMember=validMember.test(explicitMember)?explicitMember:'';
+const deviceAccountKey='mmd-board-member';
+let recentMember='';
+function memberForPIN(){
+ if(linkedMember)return linkedMember;
+ try{const saved=localStorage.getItem(deviceAccountKey)||'';if(validMember.test(saved))return saved;}catch{}
+ return recentMember;
+}
+function rememberMember(name){
+ if(!validMember.test(name))return;
+ recentMember=name;
+ try{localStorage.setItem(deviceAccountKey,name);}catch{}
+}
+function shortcutFor(name){const u=new URL(window.location.pathname,window.location.origin);u.searchParams.set('member',name);return u.href;}
 async function request(path,method='GET',data){
  const options=path==='/api/unlock' ? {action:'unlock',args:data} : path==='/api/tasks'&&method==='GET' ? {action:'list_tasks'} : path==='/api/tasks'&&method==='POST' ? {action:'add_task',args:data} : {action:'update_task',args:{id:path.split('/').at(-1),changes:data}};
  return call(options.action,options.args);
@@ -317,7 +335,18 @@ $('scope').addEventListener('change',()=>{if($('scope').value.startsWith('member
 $('unlock-form').addEventListener('submit',async e=>{
  e.preventDefault();if(authBusy)return;lockAuthForms(true);
  $('unlock-error').textContent='';
- try{$('scope').value='all';selectView('next');await request('/api/unlock','POST',{pin:$('pin').value});$('pin').value='';await load();$('quick-title').focus();}
+ try{
+   const pin=$('pin').value;
+   $('scope').value='all';selectView('next');
+   if(pin.length===6){
+     const username=memberForPIN();
+     if(!username){$('member-entry').open=true;throw Error('First time on this device? Use Set up or switch account below, or open your personal PIN link.');}
+     await call('member_signin',{username,pin});
+   }else{
+     await request('/api/unlock','POST',{pin});
+   }
+   $('pin').value='';await load();$('quick-title').focus();
+ }
  catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
 });
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{await load();notice('Board is up to date.');}catch(e){notice(e.message);}finally{b.disabled=false;}});
@@ -349,6 +378,7 @@ for(const id of authForms.slice(1))$(id).addEventListener('submit',async e=>{
    await call(setup?'member_setup_pin':'member_signin',data);
    for(const formId of authForms)$(formId).reset();
    await load();
+   if(!admin()&&actor)rememberMember(String(data.username||'').trim().toLowerCase());
    if(setup)notice('Your six-digit PIN is set.');
    $('quick-title').focus();
  }catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
@@ -385,6 +415,12 @@ function renderRoster(){
      }catch(err){teamMessage(err.message);}finally{save.disabled=false;}
    });
    if(m.active){
+     const linkButton=element('button','Copy PIN link','action');linkButton.type='button';
+     linkButton.addEventListener('click',async()=>{
+       const link=shortcutFor(m.username);
+       try{await navigator.clipboard.writeText(link);teamMessage('PIN sign-in link copied for '+m.display_name+'.');}
+       catch{teamMessage(link);}
+     });actions.append(linkButton);
      const allowed=Boolean(m.can_upload), upload=element('button',allowed?'Disable uploads':'Enable uploads','action');upload.type='button';
      upload.addEventListener('click',async()=>{
        upload.disabled=true;teamMessage('');
@@ -553,22 +589,26 @@ $('files-upload').addEventListener('submit',async e=>{
  }
 });
 
-// A convenience entry only: the server still validates the member PIN/key and project access.
-function configureWeddingEntry(){
- if(new URLSearchParams(window.location.search).get('entry')!=='wedding')return;
- const entry=$('member-entry'), gate=$('gate');
- gate.querySelector('h1').textContent='Wedding task board';
- gate.querySelector('p:not(.eyebrow)').textContent='Enter your six-digit PIN to open your wedding tasks.';
- $('unlock-form').hidden=true;
- entry.open=true;
- entry.querySelector('summary').hidden=true;
- for(const id of ['member-user','setup-user','key-user']){
-  const field=$(id);
-  for(const label of field.labels)label.hidden=true;
-  field.type='hidden';
-  field.defaultValue='nayomi';
+// One visible PIN box; linked or remembered usernames identify the account, not authenticate it.
+function configurePinEntry(){
+ const entry=$('member-entry'), gate=$('gate'), pin=$('pin');
+ gate.querySelector('h1').textContent=isWeddingLink?'Wedding task board':'Unlock your board';
+ gate.querySelector('p:not(.eyebrow)').textContent=linkedMember?'Enter your six-digit PIN.':'Enter your board PIN.';
+ $('unlock-form').querySelector('label').textContent='PIN';
+ pin.pattern=linkedMember?'[0-9]{6}':'[0-9]{4}|[0-9]{6}';
+ pin.minLength=linkedMember?6:4;pin.maxLength=6;pin.placeholder='';
+ entry.querySelector('summary').textContent=linkedMember?'Set up or reset your PIN':'Set up or switch account';
+ if(linkedMember){
+   $('member-pin-login').hidden=true;
+   const setup=$('member-pin-setup').closest('details');setup.open=true;
+   setup.querySelector('summary').hidden=true;
+   for(const id of ['member-user','setup-user','key-user']){
+     const field=$(id);
+     for(const label of field.labels)label.hidden=true;
+     field.type='hidden';field.defaultValue=linkedMember;
+   }
  }
 }
-configureWeddingEntry();
+configurePinEntry();
 showGate();
 window.addEventListener('pageshow',e=>{if(e.persisted&&token)load().catch(err=>{if($('gate').hidden)notice(err.message);});});
