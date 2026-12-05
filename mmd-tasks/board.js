@@ -614,7 +614,7 @@ function configurePinEntry(){
  gate.querySelector('p:not(.eyebrow)').textContent=linkedMember?'Enter your six-digit PIN.':'Enter your board PIN.';
  $('unlock-form').querySelector('label').textContent='PIN';
  pin.pattern=linkedMember?'[0-9]{6}':'[0-9]{4}|[0-9]{6}';
- pin.minLength=linkedMember?6:4;pin.maxLength=6;pin.placeholder='';
+ pin.maxLength=6;pin.minLength=linkedMember?6:4;pin.placeholder='';
  entry.querySelector('summary').textContent=linkedMember?'Set up or reset your PIN':'Set up or switch account';
  if(linkedMember==='nayomi'){entry.hidden=true;return;}
  if(linkedMember){
