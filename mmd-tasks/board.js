@@ -44,19 +44,6 @@ const isWeddingLink=identityQuery.get('entry')==='wedding';
 const explicitMember=(isWeddingLink?'nayomi':identityQuery.get('member')||'').trim().toLowerCase();
 const validMember=/^[a-z0-9][a-z0-9_-]{2,31}$/;
 const linkedMember=validMember.test(explicitMember)?explicitMember:'';
-const deviceAccountKey='mmd-board-member';
-let recentMember='';
-function memberForPIN(){
- if(linkedMember)return linkedMember;
- try{const saved=localStorage.getItem(deviceAccountKey)||'';if(validMember.test(saved))return saved;}catch{}
- return recentMember;
-}
-function rememberMember(name){
- if(!validMember.test(name))return;
- recentMember=name;
- try{localStorage.setItem(deviceAccountKey,name);}catch{}
-}
-function shortcutFor(name){const u=new URL(window.location.pathname,window.location.origin);u.searchParams.set('member',name);return u.href;}
 async function request(path,method='GET',data){
  const options=path==='/api/unlock' ? {action:'unlock',args:data} : path==='/api/tasks'&&method==='GET' ? {action:'list_tasks'} : path==='/api/tasks'&&method==='POST' ? {action:'add_task',args:data} : {action:'update_task',args:{id:path.split('/').at(-1),changes:data}};
  return call(options.action,options.args);
@@ -68,7 +55,7 @@ async function call(action,args){
  if(start!==generation)throw Error('The board was locked.');
  if(res.status===423){showGate();throw Error(d.error||'Board locked.');}
  if(!res.ok)throw Error(d.error||'Couldn’t save the change. Try again.');
- if(['unlock','member_signin','member_setup_pin'].includes(action))token=d.token||'';
+ if(['unlock','member_signin','member_signin_pin','member_setup_pin'].includes(action))token=d.token||'';
  return d;
 }
 function showGate(){
@@ -339,9 +326,8 @@ $('unlock-form').addEventListener('submit',async e=>{
    const pin=$('pin').value;
    $('scope').value='all';selectView('next');
    if(pin.length===6){
-     const username=memberForPIN();
-     if(!username){$('member-entry').open=true;throw Error('First time on this device? Use Set up or switch account below, or open your personal PIN link.');}
-     await call('member_signin',{username,pin});
+     if(linkedMember)await call('member_signin',{username:linkedMember,pin});
+     else await call('member_signin_pin',{pin});
    }else{
      await request('/api/unlock','POST',{pin});
    }
@@ -378,7 +364,7 @@ for(const id of authForms.slice(1))$(id).addEventListener('submit',async e=>{
    await call(setup?'member_setup_pin':'member_signin',data);
    for(const formId of authForms)$(formId).reset();
    await load();
-   if(!admin()&&actor)rememberMember(String(data.username||'').trim().toLowerCase());
+
    if(setup)notice('Your six-digit PIN is set.');
    $('quick-title').focus();
  }catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
@@ -391,7 +377,7 @@ function renderRoster(){
  if(!roster.length)root.append(element('p','No team accounts yet.','empty'));
  for(const m of roster){
    const card=element('article','','task'),info=element('div','','task-body'),actions=element('div','','actions');
-   info.append(element('h3',m.display_name),element('p',m.username+(m.active?' · Active':' · Disabled')));
+   const state=element('p',m.username+(m.active?(m.pin_ready===0?' · PIN not set':' · Active'):' · Disabled'));info.append(element('h3',m.display_name),state);
    const v=element('button','View tasks','action');v.type='button';
    v.addEventListener('click',()=>{
      $('scope').value='member:'+m.id;$('project-filter').value='';selectView('everything');
@@ -429,16 +415,10 @@ function renderRoster(){
        e.preventDefault();pinSubmit.disabled=true;teamMessage('');
        try{
          await call('member_set_pin',{id:m.id,pin:pinBox.value});
-         pinForm.reset();pinDetails.open=false;clearKey();
+         pinForm.reset();pinDetails.open=false;clearKey();state.textContent=m.username+' · Active';
          teamMessage('PIN set for '+m.display_name+'. Their old access key no longer works.');
        }catch(err){teamMessage(err.message);}finally{pinSubmit.disabled=false;}
      });
-     const linkButton=element('button','Copy PIN link','action');linkButton.type='button';
-     linkButton.addEventListener('click',async()=>{
-       const link=shortcutFor(m.username);
-       try{await navigator.clipboard.writeText(link);teamMessage('PIN sign-in link copied for '+m.display_name+'.');}
-       catch{teamMessage(link);}
-     });actions.append(linkButton);
      const allowed=Boolean(m.can_upload), upload=element('button',allowed?'Disable uploads':'Enable uploads','action');upload.type='button';
      upload.addEventListener('click',async()=>{
        upload.disabled=true;teamMessage('');
@@ -615,8 +595,8 @@ function configurePinEntry(){
  $('unlock-form').querySelector('label').textContent='PIN';
  pin.pattern=linkedMember?'[0-9]{6}':'[0-9]{4}|[0-9]{6}';
  pin.maxLength=6;pin.minLength=linkedMember?6:4;pin.placeholder='';
- entry.querySelector('summary').textContent=linkedMember?'Set up or reset your PIN':'Set up or switch account';
- if(linkedMember==='nayomi'){entry.hidden=true;return;}
+ entry.hidden=true;
+ if(linkedMember==='nayomi')return;
  if(linkedMember){
    $('member-pin-login').hidden=true;
    const setup=$('member-pin-setup').closest('details');setup.open=true;
