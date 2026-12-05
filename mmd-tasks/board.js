@@ -553,5 +553,22 @@ $('files-upload').addEventListener('submit',async e=>{
  }
 });
 
+// A convenience entry only: the server still validates the member PIN/key and project access.
+function configureWeddingEntry(){
+ if(new URLSearchParams(window.location.search).get('entry')!=='wedding')return;
+ const entry=$('member-entry'), gate=$('gate');
+ gate.querySelector('h1').textContent='Wedding task board';
+ gate.querySelector('p:not(.eyebrow)').textContent='Enter your six-digit PIN to open your wedding tasks.';
+ $('unlock-form').hidden=true;
+ entry.open=true;
+ entry.querySelector('summary').hidden=true;
+ for(const id of ['member-user','setup-user','key-user']){
+  const field=$(id);
+  for(const label of field.labels)label.hidden=true;
+  field.type='hidden';
+  field.defaultValue='nayomi';
+ }
+}
+configureWeddingEntry();
 showGate();
 window.addEventListener('pageshow',e=>{if(e.persisted&&token)load().catch(err=>{if($('gate').hidden)notice(err.message);});});
