@@ -400,7 +400,7 @@ function renderRoster(){
  if(!roster.length)root.append(element('p','No team accounts yet.','empty'));
  for(const m of roster){
    const card=element('article','','task'),info=element('div','','task-body'),actions=element('div','','actions');
-   const state=element('p',m.username+(m.active?(m.pin_ready===0?' · PIN not set':' · Active'):' · Disabled'));info.append(element('h3',m.display_name),state);
+   const state=element('p',m.active?(m.pin_ready===0?'PIN not set':'Active'):'Disabled');info.append(element('h3',m.display_name),state);
    const v=element('button','View tasks','action');v.type='button';
    v.addEventListener('click',()=>{
      $('scope').value='member:'+m.id;$('project-filter').value='';selectView('everything');
@@ -438,7 +438,7 @@ function renderRoster(){
        e.preventDefault();pinSubmit.disabled=true;teamMessage('');
        try{
          await call('member_set_pin',{id:m.id,pin:pinBox.value});
-         pinForm.reset();pinDetails.open=false;clearKey();state.textContent=m.username+' · Active';
+         pinForm.reset();pinDetails.open=false;clearKey();state.textContent='Active';
          teamMessage('PIN set for '+m.display_name+'. Their old access key no longer works.');
        }catch(err){teamMessage(err.message);}finally{pinSubmit.disabled=false;}
      });
