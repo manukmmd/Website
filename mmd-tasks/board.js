@@ -1,7 +1,7 @@
 'use strict';
 const $=x=>document.getElementById(x);
 let projects=[];
-const TITLES={next:'Do next',waiting:'Waiting on',all:'Projects',done:'Done',everything:'All statuses'};
+const TITLES={next:'Do next',waiting:'Waiting on',all:'Projects',done:'Done',everything:'All statuses',calendar:'Calendar'};
 let records=[],view='next',activeId='',projectFocus=null,detailId='',inflight=new Set();
 const notice=s=>{$('notice').textContent=s;};
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -79,7 +79,7 @@ async function load(){
  $('team-button').hidden=!admin();$('scope-wrap').hidden=!admin();
  $('account-status').textContent=admin()?'Maz · Administrator':actor.label+' · Team member';
  assignees($('quick-assignee'));setProjectControls();setScope();
- if(entering&&!admin()&&projects.length===1)openProject(projects[0],false);else render();
+ if(entering){calendarMonth='';calendarDay='';selectView('calendar');}render();
  notice('');
 }
 function person(id){
@@ -136,6 +136,76 @@ function renderProjectTaskGroups(host,tasks){
   host.append(group);
  }
 }
+
+let calendarMonth='',calendarDay='';
+const calMonthLabel=new Intl.DateTimeFormat('en-AU',{month:'long',year:'numeric',timeZone:'UTC'});
+function monthDate(ym,offset=0){
+ const [year,month]=ym.split('-').map(Number);
+ return new Date(Date.UTC(year,month-1+offset,1,12));
+}
+function calendarModel(month,tasks){
+ const start=monthDate(month),end=monthDate(month,1);
+ const prefix=month+'-',byDay=new Map();
+ for(const t of tasks){
+  if(typeof t.due!=='string'||!t.due.startsWith(prefix))continue;
+  if(!byDay.has(t.due))byDay.set(t.due,[]);
+  byDay.get(t.due).push(t);
+ }
+ for(const dates of byDay.values())dates.sort(sortTasks);
+ return {start,leading:(start.getUTCDay()+6)%7,days:Math.round((end-start)/86400000),byDay};
+}
+function renderCalendar(host,tasks){
+ const today=localDate();
+ if(!calendarMonth)calendarMonth=today.slice(0,7);
+ const {start,leading,days,byDay}=calendarModel(calendarMonth,tasks);
+ const panel=element('section','','calendar-panel'), top=element('div','','calendar-top');
+ function nav(label,aria,act){const b=element('button',label,'action calendar-nav');b.type='button';b.setAttribute('aria-label',aria);b.addEventListener('click',act);return b;}
+ function changeMonth(offset,focusOn){
+   calendarMonth=monthDate(calendarMonth,offset).toISOString().slice(0,7);calendarDay='';render();$(focusOn)?.focus();
+ }
+ const previous=nav('‹','Previous month',()=>changeMonth(-1,'cal-prev'));previous.id='cal-prev';
+ const next=nav('›','Next month',()=>changeMonth(1,'cal-next'));next.id='cal-next';
+ const todayBtn=nav('Today','Go to this month',()=>{calendarMonth=today.slice(0,7);calendarDay='';render();$('cal-today')?.focus();});todayBtn.id='cal-today';
+ const monthLabel=element('h3',calMonthLabel.format(start),'calendar-month');monthLabel.setAttribute('aria-live','polite');
+ top.append(previous,monthLabel,next,todayBtn);
+ const grid=element('div','','calendar-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Choose a date');
+ for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])grid.append(element('span',name,'cal-weekday'));
+ for(let i=0;i<leading;i++){const space=element('span','','cal-spacer');space.setAttribute('aria-hidden','true');grid.append(space);}
+ for(let d=1;d<=days;d++){
+   const key=calendarMonth+'-'+String(d).padStart(2,'0'), list=byDay.get(key)||[];
+   const done=list.filter(t=>t.status==='done').length, open=list.length-done;
+   const day=element('button','','cal-day');day.type='button';day.id='cal-day-'+key;
+   if(key===today)day.setAttribute('aria-current','date');
+   day.setAttribute('aria-pressed',String(calendarDay===key));
+   day.setAttribute('aria-label',niceDate(key)+': '+open+' open, '+done+' done');
+   day.append(element('span',String(d),'cal-number'));
+   const counts=element('span','','cal-counts');counts.setAttribute('aria-hidden','true');
+   if(open)counts.append(element('span',String(open),'cal-open'));
+   if(done)counts.append(element('span','✓'+done,'cal-done'));
+   day.append(counts);
+   day.addEventListener('click',()=>{calendarDay=calendarDay===key?'':key;render();$('cal-day-'+key)?.focus();});
+   grid.append(day);
+ }
+ const shown=calendarDay?[[calendarDay,byDay.get(calendarDay)||[]]]:[...byDay.entries()].sort(([a],[b])=>a.localeCompare(b));
+ const visible=shown.flatMap(([,list])=>list), done=visible.filter(t=>t.status==='done').length;
+ const agenda=element('section','','calendar-agenda');
+ const title=element('h3',calendarDay?niceDate(calendarDay):'This month’s checkpoints','group-title');
+ const info=element('p',(visible.length-done)+' open · '+done+' done','calendar-info');info.setAttribute('aria-live','polite');
+ agenda.append(title,info);
+ if(calendarDay){const reset=nav('Show whole month','Show all dates in this month',()=>{calendarDay='';render();$('cal-today')?.focus();});agenda.append(reset);}
+ if(!visible.length)agenda.append(element('p',calendarDay?'No dated tasks for this day.':'No dated tasks this month.','empty'));
+ for(const [key,list] of shown){
+   if(!list.length)continue;
+   const section=element('section','','calendar-date-group');
+   if(!calendarDay)section.append(element('h4',niceDate(key),'group-title'));
+   for(const t of list)section.append(row(t));
+   agenda.append(section);
+ }
+ const undated=tasks.filter(t=>!t.due&&t.status!=='done').length;
+ if(undated)agenda.append(element('p',undated+' open '+(undated===1?'task has':'tasks have')+' no date. Find them in All statuses.','calendar-info'));
+ panel.append(top,grid,agenda);host.append(panel);
+}
+
 function render(){
  const selected=$('project-filter').value;
  const scope=admin()?$('scope').value:'all';
@@ -151,7 +221,8 @@ function render(){
  summary.hidden=view!=='all';
  summary.textContent=showingProject?taskSummary(filtered):'Choose a project to see all of its tasks.';
  const host=$('tasks');host.replaceChildren();
- if(view==='all'){
+ if(view==='calendar')renderCalendar(host,filtered);
+ else if(view==='all'){
   if(showingProject){
    if(!admin()&&!filtered.length)host.append(element('p','No tasks have been shared with you in this project yet. Tasks assigned to you or added by you appear here.','empty'));
    else renderProjectTaskGroups(host,filtered);
@@ -186,7 +257,7 @@ function row(t){
  q('tile-title').textContent=t.title;
  const p=q('project');p.textContent=t.project;p.hidden=!t.project||view==='all';
  const date=q('date'),d=taskDate(t);date.textContent=d.label;date.hidden=!d.label;if(d.className)date.classList.add(d.className);
- const state=q('state');state.textContent=TITLES[t.status];state.hidden=view!=='everything';state.dataset.status=t.status;
+ const state=q('state');state.textContent=TITLES[t.status];state.hidden=view!=='everything'&&view!=='calendar';state.dataset.status=t.status;
  const badge=q('team-badge'),who=taskPerson(t);badge.hidden=!who;badge.textContent=who;
  const done=q('done-button'), files=q('files-button');
  files.addEventListener('click',()=>openFiles(t));
@@ -341,7 +412,7 @@ $('unlock-form').addEventListener('submit',async e=>{
    }else{
      await request('/api/unlock','POST',{pin});
    }
-   $('pin').value='';await load();$('quick-title').focus();
+   $('pin').value='';await load();$('view-title').focus();
  }
  catch(err){$('unlock-error').textContent=err.message;}finally{lockAuthForms(false);}
 });
@@ -361,7 +432,8 @@ quickForm.addEventListener('submit',async e=>{
   if(!d.task?.id)throw Error('The board did not confirm the save. Refresh to check before trying again.');
   replace(d.task);quickTitle.value='';quickFeedback.textContent='Saved: '+d.task.title;
   if(admin()&&$('scope').value!=='all')$('scope').value='all';
-  if(d.task.project)openProject(d.task.project,false);
+  if(view==='calendar')render();
+  else if(d.task.project)openProject(d.task.project,false);
   else{selectView('next');$('project-filter').value='';render();}
  }catch(err){if(start===generation)quickFeedback.textContent=err.message||'Couldn’t confirm the save. Refresh to check before trying again.';}
  finally{b.disabled=false;b.textContent='Add task';}
