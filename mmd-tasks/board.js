@@ -59,6 +59,7 @@ async function call(action,args){
  return d;
 }
 function showGate(){
+ if($('quick-feedback'))$('quick-feedback').textContent='';
  generation++;token='';actor=null;roster=[];records=[];projects=[];inflight.clear();activeId='';projectFocus=null;
  clearTaskDetail();
  for(const id of ['add-form','edit-form','new-member',...authForms])$(id).reset();
@@ -346,11 +347,24 @@ $('unlock-form').addEventListener('submit',async e=>{
 });
 $('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;try{await load();notice('Board is up to date.');}catch(e){notice(e.message);}finally{b.disabled=false;}});
 $('lock').addEventListener('click',()=>{showGate();notice('');$('pin').focus();});
-$('add-form').addEventListener('submit',async e=>{
- e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;
- try{const data=Object.fromEntries(new FormData(f));if(!confirmShare(data.assignee_id))return;
- const d=await request('/api/tasks','POST',data);replace(d.task);$('quick-title').value='';if($('project-filter').value&&$('project-filter').value!==d.task.project)$('project-filter').value=d.task.project;if(view==='done'||view==='waiting')$('views').querySelector('[data-view="next"]').click();else render();notice('Added: '+d.task.title);$('quick-title').focus();}
- catch(err){notice(err.message);}finally{b.disabled=false;}
+const quickForm=$('add-form'),quickFeedback=$('quick-feedback')||$('notice'),quickTitle=$('quick-title');
+quickTitle.addEventListener('invalid',()=>{quickFeedback.textContent='Enter a task name before tapping Add task.';});
+quickForm.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');if(b.disabled)return;
+ const data=Object.fromEntries(new FormData(f));data.title=data.title?.trim()||'';
+ if(!data.title){quickFeedback.textContent='Enter a task name before tapping Add task.';quickTitle.focus();return;}
+ if(!confirmShare(data.assignee_id))return;
+ b.disabled=true;b.textContent='Adding…';quickFeedback.textContent='Saving your task…';
+ const start=generation;
+ try{
+  const d=await request('/api/tasks','POST',data);
+  if(!d.task?.id)throw Error('The board did not confirm the save. Refresh to check before trying again.');
+  replace(d.task);quickTitle.value='';quickFeedback.textContent='Saved: '+d.task.title;
+  if(admin()&&$('scope').value!=='all')$('scope').value='all';
+  if(d.task.project)openProject(d.task.project,false);
+  else{selectView('next');$('project-filter').value='';render();}
+ }catch(err){if(start===generation)quickFeedback.textContent=err.message||'Couldn’t confirm the save. Refresh to check before trying again.';}
+ finally{b.disabled=false;b.textContent='Add task';}
 });
 $('cancel-edit').addEventListener('click',()=>$('editor').close());
 $('edit-form').addEventListener('submit',async e=>{
