@@ -277,6 +277,20 @@ function openTaskDetail(id){
  if(!$('task-detail').open)$('task-detail').showModal();
  if(!taskPhotos||taskPhotos.taskId!==id)void openTaskPhotos(id);
 }
+async function deleteTask(t){
+ if(!admin()||inflight.has(t.id))return;
+ if(!confirm('Permanently delete “'+t.title+'” from the board? Its attachment links will be removed. Originals in Google Drive will stay there.'))return;
+ const start=generation;inflight.add(t.id);render();
+ try{
+  const result=await call('delete_task',{id:t.id});
+  if(result.deleted!==t.id)throw Error('Delete wasn’t confirmed. Refresh the board before trying again.');
+  records=records.filter(x=>x.id!==t.id);
+  if($('task-detail').open&&detailId===t.id)$('task-detail').close();
+  render();notice(result.warning||'Task deleted: '+t.title);$('view-title').focus();
+ }catch(e){
+  if(start===generation){notice(e.message);if(detailId===t.id){inflight.delete(t.id);renderTaskDetail(t);$('task-detail-actions').prepend(element('p',e.message,'inline-feedback'));}}
+ }finally{inflight.delete(t.id);}
+}
 function renderTaskDetail(t){
  const root=$('task-detail'), meta=$('task-detail-meta'), body=$('task-detail-fields'), actions=$('task-detail-actions');
  $('task-detail-title').textContent=t.title;
@@ -297,6 +311,7 @@ function renderTaskDetail(t){
   btn.addEventListener('click',run);actions.append(btn);
  };
  if(canEdit(t))action('Edit task',()=>{root.close();editTask(t);},'primary');
+ if(admin())action('Delete task',()=>deleteTask(t));
  action('Files',()=>{root.close();openFiles(t);});
  if(canUpdateStatus(t)){
   action(doneLabel(t),()=>toggleDone(t),'done-button');
