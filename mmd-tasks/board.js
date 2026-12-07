@@ -246,10 +246,10 @@ function taskDate(t){
 function taskPerson(t){
  return t.assignee_id?'Assigned to '+person(t.assignee_id):t.owner_id!=='owner'?'Created by '+person(t.owner_id):'';
 }
-const canEdit=t=>admin()||t.owner_id===actor?.id;
+const canEdit=t=>admin()||t.owner_id===actor?.id||t.can_edit_details===true;
 const doneLabel=t=>t.status==='done'?'Reopen':'Done';
 function toggleDone(t){return change(t,{status:t.status==='done'?'next':'done'});}
-function canUpdateStatus(t){return admin()||actor?.id===t.owner_id||actor?.id===t.assignee_id;}
+function canUpdateStatus(t){return canEdit(t)||actor?.id===t.assignee_id;}
 function row(t){
  const node=$('task-row').content.cloneNode(true), q=cls=>node.querySelector('.'+cls);
  const opener=q('task-open');opener.addEventListener('click',()=>openTaskDetail(t.id));
@@ -404,7 +404,10 @@ async function change(t,changes){
 function editTask(t){
  activeId=t.id;$('edit-error').textContent='';
  for(const k of ['title','project','status','due','waiting_on','notes','source_url'])$(k).value=t[k]||'';
+ const delegated=!admin()&&t.owner_id!==actor?.id;
+ $('project').disabled=delegated;
  assignees($('assignee'),t.assignee_id);
+ $('assignee').disabled=delegated;
  $('share-hint').textContent=t.assignee_id&&t.assignee_id!=='owner'?'The assignee can read this task, including its notes, source link and attachments.':admin()&&t.owner_id!=='owner'?'The task creator can read updates to this task.':'';
  $('editor').showModal();$('title').focus();
 }
@@ -458,7 +461,7 @@ $('edit-form').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type="submit"]');b.disabled=true;$('edit-error').textContent='';
  try{const data=Object.fromEntries(new FormData(f)),before=records.find(r=>r.id===activeId);
  if(!admin()&&data.project===before?.project)delete data.project;
- if(data.assignee_id===before?.assignee_id)delete data.assignee_id;
+ if(!Object.hasOwn(data,'assignee_id')||data.assignee_id===before?.assignee_id)delete data.assignee_id;
  else if(!confirmShare(data.assignee_id))return;
  const d=await request('/api/tasks/'+activeId,'PATCH',data);replace(d.task);$('editor').close();render();notice('Saved: '+d.task.title);}catch(err){$('edit-error').textContent=err.message;}finally{b.disabled=false;}
 });
