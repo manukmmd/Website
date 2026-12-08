@@ -41,6 +41,17 @@
     @keyframes photo-pocket{0%,24%{opacity:1}to{opacity:0;transform:translateY(10%)}}
     @keyframes photo-dissolve{0%,62%{opacity:1}100%{opacity:0}}
     @keyframes photo-pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Keep the approved artwork full-bleed in portrait, framed on wider screens. */
+    .envelope-art{width:min(56vw,56vh,640px);width:min(56vw,56dvh,640px)}
+    .envelope-open{gap:clamp(10px,1.8dvh,18px);background:radial-gradient(ellipse at 50% 40%,#1b2d46 0%,#101e32 49%,#080f1c 100%)}
+    .envelope-label{display:block;color:#f4dfa9;text-shadow:0 2px 5px #02060c}
+    @media (orientation:portrait) and (max-width:700px){
+      .envelope-open{padding:0;gap:0;display:block}
+      .envelope-art{position:absolute;top:0;left:50%;translate:-50% 0;width:max(100%,59vh);width:max(100%,59dvh);height:100%;aspect-ratio:auto}
+      .photo-paper-cover{object-fit:fill}
+      .envelope-label{position:absolute;left:50%;bottom:max(15px,calc(env(safe-area-inset-bottom) + 10px));z-index:6;translate:-50% 0;white-space:nowrap;padding:10px 15px;border:1px solid #efd39945;border-radius:999px;background:#0b1425d9}
+    }
   </style>
 </head>
 <body class="invitation-preview-locked">
