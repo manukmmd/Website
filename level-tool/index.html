@@ -13,6 +13,8 @@ const names=['Back left','Back right','Front left','Front right'], short=['back 
 function shims(sx,sy,w,d){const heights=[-sx*w/2+sy*d/2,sx*w/2+sy*d/2,-sx*w/2-sy*d/2,sx*w/2-sy*d/2];const top=Math.max(...heights);return heights.map(v=>top-v);}
 function correction(a,b){return a.map((v,i)=>(v+b[i])/2);}
 const el=id=>document.getElementById(id);
+const demoAngles=[[.006,-.004],[-.005,-.004],[.003,.006],[0,0]];
+let demoIndex=-1;
 let model='idle', bias=[0,0], calibrated=false, first=null, settleUntil=0, samples=[], lastSensor=0, active=false, voice=false, lastVoice='', lastSpeech=0, previousButton=0;
 const mm=(id)=>{let n=Number(el(id).value);return n>0&&n<=20000?n:0;};
 try{let v=JSON.parse(localStorage.getItem('mmd-level-v1'));if(v){if(v.width)el('width').value=v.width;if(v.depth)el('depth').value=v.depth;if(Array.isArray(v.bias)&&v.bias.length===2&&v.bias.every(Number.isFinite)){bias=v.bias;calibrated=true;}}}catch{}
@@ -48,7 +50,16 @@ function motion(e){
  lastSensor=performance.now();samples.push([lastSensor,x/z,y/z]);while(samples.length&&lastSensor-samples[0][0]>1200)samples.shift();
 }
 function update(){
- if(model==='demo')return render([.006,-.004],null);
+ if(model==='demo'){
+ const pose=demoAngles[demoIndex];
+ render(pose,null);
+ if(mm('width')&&mm('depth')){
+  const values=shims(...pose,mm('width'),mm('depth'));
+  const result=Math.max(...values)===0?'The table is level.':el('hint').textContent+'.';
+  txt('mode','Demo '+(demoIndex+1)+' of '+demoAngles.length+' · '+result+' Simulated reading.');
+ }else txt('mode','Demo · Enter both foot spacings to see the result.');
+ return;
+}
  if(model==='idle')return render(null,'Ready when you are');
  if(!portrait()){samples=[];el('cal').disabled=true;txt('mode','Turn the phone upright to portrait.');return render(null,'Use portrait');}
  const s=stable();el('cal').disabled=!s;el('reset').disabled=!first&&!calibrated;
@@ -64,9 +75,9 @@ el('start').onclick=async()=>{
  try{if(typeof D.requestPermission==='function'&&await D.requestPermission()!=='granted'){txt('mode','Motion access was not granted. Try the demo or allow motion access in your browser.');return;}}
  catch{txt('mode','Motion access is unavailable here. Open the link in your phone browser or try the demo.');return;}
  if(!active){window.addEventListener('devicemotion',motion);active=true;}
- model='live';first=null;samples=[];lastSensor=0;previousButton=performance.now();settleUntil=previousButton+700;txt('cal','Take reading 1');update();
+ model='live';demoIndex=-1;txt('demo','Try demo');first=null;samples=[];lastSensor=0;previousButton=performance.now();settleUntil=previousButton+700;txt('cal','Take reading 1');update();
 };
-el('demo').onclick=()=>{model='demo';first=null;samples=[];el('cal').disabled=true;el('reset').disabled=!calibrated;txt('cal','Take reading 1');if(!mm('width'))el('width').value=600;if(!mm('depth'))el('depth').value=450;txt('mode','Demo · simulated tilt, not a live measurement.');update();};
+el('demo').onclick=()=>{model='demo';demoIndex=(demoIndex+1)%demoAngles.length;txt('demo','Next demo example');first=null;samples=[];el('cal').disabled=true;el('reset').disabled=!calibrated;txt('cal','Take reading 1');if(!mm('width'))el('width').value=600;if(!mm('depth'))el('depth').value=450;txt('mode','Demo · simulated tilt, not a live measurement.');update();};
 el('cal').onclick=()=>{const s=stable();if(!s||model!=='live')return;if(Math.hypot(...s)>.08){txt('calInfo','Use a flatter surface for calibration and try again.');return;}
  if(!first){first=s;settleUntil=performance.now()+1100;samples=[];txt('cal','Take reading 2');txt('calInfo','Rotate the phone 180° in the same spot; keep it screen-up. Wait until reading 2 becomes available.');}
  else {if(Math.hypot(s[0]+first[0],s[1]+first[1])>.025){first=null;txt('cal','Take reading 1');txt('calInfo','Those readings do not match a half-turn. Check that the phone sits flat and start again.');return;}
