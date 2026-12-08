@@ -123,6 +123,24 @@
       100%{opacity:0;transform:translateY(0)}
     }
     @media (min-width:701px) and (orientation:landscape) and (any-pointer:fine){.photo-envelope-liner{inset:6.2% 2.6% 9.2%}}
+
+    /* The wax sits on top of the paper: use continuous flap/pocket edges
+       and replace the seal pixels with softly masked stock on moving layers. */
+    .envelope-art{--seal-paper-mask:radial-gradient(ellipse 16.5% 17% at 49.5% 64.6%,#000 69%,transparent 100%)}
+    .photo-paper-flap{clip-path:var(--inner-cut)}
+    .photo-paper-pocket{clip-path:var(--paper-cut)}
+    .photo-paper-flap::after,.photo-paper-pocket::after{
+      content:"";display:block;position:absolute;inset:0;pointer-events:none;
+      background-image:var(--envelope-print);background-repeat:no-repeat;background-size:100% 150%;
+      -webkit-mask-image:var(--seal-paper-mask);mask-image:var(--seal-paper-mask)
+    }
+    .photo-paper-flap::after{background-position:0 3%}
+    .photo-paper-pocket::after{background-position:0 112%}
+    @media (min-width:701px) and (orientation:landscape) and (any-pointer:fine){
+      .envelope-art{--seal-paper-mask:radial-gradient(ellipse 11.5% 16.5% at 49.8% 65.5%,#000 69%,transparent 100%)}
+      .photo-paper-flap::after{background-position:0 2%}
+      .photo-paper-pocket::after{background-position:0 110%}
+    }
   </style>
 </head>
 <body class="invitation-preview-locked">
