@@ -11,10 +11,10 @@
 .ball{position:absolute;top:50%;left:50%;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle at 35% 33%,#f7ffda,var(--accent) 44%,#75ac48 82%);box-shadow:0 0 .65rem #c5fb8a50;transform:translate(-50%,-50%);transition:top .13s linear,left .13s linear}.ball[hidden]{display:none}.ref{margin:.65rem 0;color:var(--muted)}.ref select{margin-left:.3rem;padding:.45rem;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:.4rem;font:inherit;max-width:100%}@media(prefers-reduced-motion:reduce){.ball{transition:none}}
 </style>
 <main><header><a href="/">MMD CUSTOM DESIGNS</a><h1>Table Level</h1><p>Find the low corner. See how many millimetres to raise it.</p></header>
-<section aria-labelledby="setup"><h2 id="setup">1. Measure between the feet</h2><div class="grid"><label>Left to right (mm)<input id="width" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 600"></label><label>Front to back (mm)<input id="depth" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 450"></label></div>
-<p id="placement">Lay the phone screen-up on the tabletop, with its top edge pointing towards the back. Keep it in portrait and make sure it doesn’t rock.</p><div class="actions"><button id="start" class="primary">Start live level</button><button id="demo">Try demo</button><button id="voice" aria-pressed="false">Voice off</button></div><p id="mode" role="status">Live mode needs motion access on your phone. Try the demo to see the ball move.</p></section>
-<section aria-labelledby="readout"><h2 id="readout">2. Check all four corners</h2><p id="hint" class="headline">Ready when you are</p><p class="axis">BACK · PHONE TOP EDGE</p><div id="corners" class="level-map"></div><label class="ref">Adjust by <select id="ref"><option value="raise">Raising low corners</option><option value="lower">Lowering high corners</option></select></label><p class="axis">FRONT · PHONE BOTTOM EDGE</p><p class="foot">Adjust one corner at a time and recheck. This estimates the slope of a rigid, flat tabletop; it cannot detect a floating foot, wobble or twist. Check the feet separately. Use a physical level to confirm tight tolerances.</p></section>
-<details><summary>Calibrate on a firm surface</summary><p id="calInfo">Start live mode. Lay the phone flat on a firm surface that’s roughly level. Take reading 1, then rotate it half a turn in the same spot, without flipping it, for reading 2. Return the phone to the layout shown above before measuring.</p><div class="actions"><button id="cal" disabled>Take reading 1</button><button id="reset" disabled>Clear calibration</button></div></details><p class="foot">Measurements stay in your browser.</p></main>
+<section aria-labelledby="setup"><h2 id="setup">Start or calibrate</h2>
+<p id="placement">Lay the phone screen-up on the tabletop, with its top edge pointing towards the back. Keep it in portrait and make sure it doesn’t rock.</p><div class="actions"><button id="start" class="primary">Start live level</button><button id="openCal" aria-expanded="false" aria-controls="calPanel">Calibrate phone</button><button id="demo">Try demo</button><button id="voice" aria-pressed="false">Voice off</button></div><p id="mode" role="status">Live mode needs motion access on your phone. Try the demo to see the ball move.</p></section>
+<section id="calPanel" aria-labelledby="calHead" hidden><h2 id="calHead">Calibrate the phone</h2><p id="calInfo" role="status">Place the phone screen-up on a firm, nearly level surface where it cannot rock.</p><div class="actions"><button class="primary" id="cal">Capture first reading</button><button id="reset" disabled>Clear calibration</button><button id="closeCal">Close</button></div></section><section aria-labelledby="readout"><h2 id="readout">Level and corner adjustments</h2><p id="hint" class="headline">Ready when you are</p><p class="axis">BACK · PHONE TOP EDGE</p><div id="corners" class="level-map"></div><label class="ref">Adjust by <select id="ref"><option value="raise">Raising low corners</option><option value="lower">Lowering high corners</option></select></label><p class="axis">FRONT · PHONE BOTTOM EDGE</p><p class="foot">Adjust one corner at a time and recheck. This estimates the slope of a rigid, flat tabletop; it cannot detect a floating foot, wobble or twist. Check the feet separately. Use a physical level to confirm tight tolerances.</p></section>
+<details><summary>Add foot spacing for millimetres</summary><p>Optional. Measure between the feet, left to right and front to back. The ball works without these dimensions.</p><div class="grid"><label>Left to right (mm)<input id="width" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 600"></label><label>Front to back (mm)<input id="depth" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 450"></label></div></details><p class="foot">Measurements stay in your browser.</p></main>
 <script>
 'use strict';
 const names=['Back left','Back right','Front left','Front right'], short=['back left','back right','front left','front right'];
@@ -41,14 +41,14 @@ function aimBall(pair){
 function txt(id,s){const n=el(id);if(n.textContent!==s)n.textContent=s;}
 function speak(s,key){if(!voice||!('speechSynthesis' in window)||lastVoice===key||Date.now()-lastSpeech<3400)return;const u=new SpeechSynthesisUtterance(s);u.lang='en-AU';u.rate=.93;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);lastVoice=key;lastSpeech=Date.now();}
 function render(pair,status){
- const w=mm('width'),d=mm('depth');
+ const w=mm('width')||(model==='demo'?600:0),d=mm('depth')||(model==='demo'?450:0);
  aimBall(pair);
  const lower=el('ref').value==='lower', action=lower?'Lower':'Raise';
  let v=pair&&w&&d?shims(pair[0],pair[1],w,d,lower):null;
  const amounts=v?v.map(Math.abs):[];
  let high=v?Math.max(...amounts):0, ix=v?amounts.indexOf(high):-1;
  tiles.forEach(({tile,value},i)=>{tile.classList.toggle('low',i===ix&&high>=1);const n=v?Math.round(Math.abs(v[i])):0, text=v?(n?action+' '+n+' mm':'0 mm'):'—';if(value.textContent!==text)value.textContent=text;});
- let message=status||(!w||!d?'Enter both foot spacings':!v?'Waiting for a steady reading':high<1?'Near level on this phone':action+' '+short[ix]+' about '+Math.round(high)+' mm');
+ let message=status||(pair&&(!w||!d)?'Ball only · add foot spacing for millimetres':!v?'Waiting for a steady reading':high<1?'Near level on this phone':action+' '+short[ix]+' about '+Math.round(high)+' mm');
  txt('hint',message);
  if(model==='live'&&v&&!status){
   if(high<1){if(lastVoice!=='level'&&Date.now()-lastSpeech>3400&&voice){try{const C=window.AudioContext||window.webkitAudioContext;if(audio&&C){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=740;g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.18);}}catch{}speak('Level.', 'level');}}
@@ -90,11 +90,11 @@ function update(){
  if(model==='demo'){
  const pose=demoAngles[demoIndex];
  render(pose,null);
- if(mm('width')&&mm('depth')){
-  const values=shims(...pose,mm('width'),mm('depth'));
+ {
+  const values=shims(...pose,mm('width')||600,mm('depth')||450);
   const result=Math.max(...values)===0?'The table is level.':el('hint').textContent+'.';
   txt('mode','Demo '+(demoIndex+1)+' of '+demoAngles.length+' · '+result+' Simulated reading.');
- }else txt('mode','Demo · Enter both foot spacings to see the result.');
+ }
  return;
 }
  if(model==='idle')return render(null,'Ready when you are');
@@ -109,29 +109,39 @@ function update(){
  else if(!s)txt('mode','Sensor connected. Lay the phone flat and hold the table still.');
  else {
   const a=((s[0]-bias[0])/rad).toFixed(1),b=((s[1]-bias[1])/rad).toFixed(1);
-  txt('mode','Live tilt: '+a+'° left/right, '+b+'° front/back.'+(!mm('width')||!mm('depth')?' Enter both foot spacings.':''));
+  txt('mode','Live tilt: '+a+'° left/right, '+b+'° front/back.'+(!mm('width')||!mm('depth')?' Foot spacing is optional.':''));
  }
  if(first)return render(null,'Calibration: rotate the phone, then take reading 2');
  if(!s)return render(null,'Set the phone down and hold the table still');
  render([s[0]-bias[0],s[1]-bias[1]],null);
 }
-el('start').onclick=async()=>{
+async function startLive(){
  const D=window.DeviceMotionEvent,O=window.DeviceOrientationEvent,P=typeof O?.requestPermission==='function'?O:D;
  txt('mode','Starting live mode…');
  if(!D&&!O){txt('mode','This browser does not expose motion sensors. Try the demo.');return;}
  try{if(typeof P?.requestPermission==='function'&&await P.requestPermission()!=='granted'){txt('mode','Motion access was not granted. Try the demo or allow motion access in your browser.');return;}}
  catch{txt('mode','Motion access is unavailable here. Open the link in your phone browser or try the demo.');return;}
  if(!active){window.addEventListener('devicemotion',motion);window.addEventListener('deviceorientation',orientation);active=true;}
- model='live';demoIndex=-1;txt('demo','Try demo');first=null;samples=[];lastSensor=0;sensorSeen=false;source='';lastPose=null;previousButton=performance.now();settleUntil=previousButton+700;txt('cal','Take reading 1');update();
+ model='live';demoIndex=-1;txt('demo','Try demo');first=null;samples=[];lastSensor=0;sensorSeen=false;source='';lastPose=null;previousButton=performance.now();settleUntil=previousButton+700;txt('cal','Capture first reading');update();return true;
+}
+el('start').onclick=()=>{if(model!=='live')return startLive();update();};
+el('demo').onclick=()=>{el('calPanel').hidden=true;el('openCal').setAttribute('aria-expanded','false');model='demo';demoIndex=(demoIndex+1)%demoAngles.length;txt('demo','Next demo example');first=null;samples=[];el('cal').disabled=true;el('reset').disabled=!calibrated;txt('cal','Capture first reading');txt('mode','Demo · simulated tilt, not a live measurement.');update();};
+el('openCal').onclick=async()=>{
+ el('calPanel').hidden=false;el('openCal').setAttribute('aria-expanded','true');
+ if(model!=='live'){
+  const started=await startLive();
+  if(!started){txt('calInfo','Calibration needs access to the phone sensors. '+el('mode').textContent);return;}
+ }
+ txt('calInfo',first?'Rotate the phone 180° in the same spot, then capture the second reading.':'Put the phone screen-up on a firm, nearly level surface. Keep it still, then capture the first reading.');
 };
-el('demo').onclick=()=>{model='demo';demoIndex=(demoIndex+1)%demoAngles.length;txt('demo','Next demo example');first=null;samples=[];el('cal').disabled=true;el('reset').disabled=!calibrated;txt('cal','Take reading 1');if(!mm('width'))el('width').value=600;if(!mm('depth'))el('depth').value=450;txt('mode','Demo · simulated tilt, not a live measurement.');update();};
-el('cal').onclick=()=>{const s=stable();if(model!=='live')return;if(!s){txt('calInfo',sensorSeen?'No steady reading yet. Lay the phone flat, wait a second, then try again.':'No phone sensor data yet. Open this page directly in Chrome or Safari and tap Start live level.');return;}if(Math.hypot(...s)>.08){txt('calInfo','Use a flatter surface for calibration and try again.');return;}
- if(!first){first=s;settleUntil=performance.now()+1100;samples=[];lastPose=null;txt('cal','Take reading 2');txt('calInfo','Rotate the phone 180° in the same spot; keep it screen-up. Wait until reading 2 becomes available.');}
- else {if(Math.hypot(s[0]+first[0],s[1]+first[1])>.025){first=null;txt('cal','Take reading 1');txt('calInfo','Those readings do not match a half-turn. Check that the phone sits flat and start again.');return;}
- bias=correction(first,s);first=null;calibrated=true;save();txt('cal','Take reading 1');txt('calInfo','Calibration saved. Point the top of your phone towards the back of the table before measuring.');samples=[];settleUntil=performance.now()+1800;}
+el('closeCal').onclick=()=>{el('calPanel').hidden=true;el('openCal').setAttribute('aria-expanded','false');first=null;txt('cal','Capture first reading');el('openCal').focus();update();};
+el('cal').onclick=()=>{const s=stable();if(model!=='live'){txt('calInfo','Calibration needs phone motion access. Tap Calibrate phone to try connecting again.');return;}if(!s){txt('calInfo',sensorSeen?'No steady reading yet. Lay the phone flat, wait a second, then try again.':'No phone sensor data yet. Open this page directly in Chrome or Safari and tap Start live level.');return;}if(Math.hypot(...s)>.08){txt('calInfo','Use a flatter surface for calibration and try again.');return;}
+ if(!first){first=s;settleUntil=performance.now()+1100;samples=[];lastPose=null;txt('cal','Capture second reading');txt('calInfo','Rotate the phone 180° in the same spot; keep it screen-up. Hold it still for a second, then capture the second reading.');}
+ else {if(Math.hypot(s[0]+first[0],s[1]+first[1])>.025){first=null;txt('cal','Capture first reading');txt('calInfo','Those readings do not match a half-turn. Check that the phone sits flat and start again.');return;}
+ bias=correction(first,s);first=null;calibrated=true;save();txt('cal','Capture first reading');txt('calInfo','Calibration saved. Point the top of your phone towards the back of the table before measuring.');samples=[];settleUntil=performance.now()+1800;}
  update();
 };
-el('reset').onclick=()=>{bias=[0,0];first=null;calibrated=false;save();txt('cal','Take reading 1');txt('calInfo','Calibration cleared. On a firm surface, take reading 1, rotate the phone 180° in the same spot, then take reading 2.');el('reset').disabled=true;update();};
+el('reset').onclick=()=>{bias=[0,0];first=null;calibrated=false;save();txt('cal','Capture first reading');txt('calInfo','Calibration cleared. On a firm surface, take reading 1, rotate the phone 180° in the same spot, then take reading 2.');el('reset').disabled=true;update();};
 let audio;
 el('voice').onclick=()=>{if(!('speechSynthesis' in window)){txt('voice','Voice unavailable');el('voice').disabled=true;return;}
  voice=!voice;el('voice').setAttribute('aria-pressed',String(voice));txt('voice',voice?'Voice on':'Voice off');
