@@ -52,6 +52,16 @@
       .photo-paper-cover{object-fit:fill}
       .envelope-label{position:absolute;left:50%;bottom:max(15px,calc(env(safe-area-inset-bottom) + 10px));z-index:6;translate:-50% 0;white-space:nowrap;padding:10px 15px;border:1px solid #efd39945;border-radius:999px;background:#0b1425d9}
     }
+
+    @media (min-width: 701px) and (orientation: landscape) and (any-pointer: fine){
+      .envelope-open{--envelope-print:url("wedding-envelope-desktop.webp");background:radial-gradient(ellipse at 50% 42%,#172940,#101d2f 67%,#0a1322)}
+      .envelope-art{width:min(91vw,125vh,1500px);width:min(91vw,125dvh,1500px);aspect-ratio:3/2}
+      .photo-paper-cover{object-fit:fill}
+      .photo-paper-back{clip-path:polygon(1.1% 4.6%,98.8% 4.6%,98.8% 96%,1.1% 96%)}
+      .photo-paper-flap{clip-path:polygon(1.1% 4.6%,98.8% 4.6%,98.8% 30.5%,56.3% 63.5%,55.2% 59.4%,53.1% 57%,50% 55.7%,47% 56.6%,44.7% 59.3%,43.3% 63.5%,1.1% 31.5%);transform-origin:50% 4.6%}
+      .photo-paper-pocket{clip-path:polygon(1.1% 31.5%,43.3% 63.5%,43% 69.5%,45% 74%,50% 76%,54.5% 74%,56.5% 69.5%,56.3% 63.5%,98.8% 30.5%,98.8% 96%,1.1% 96%)}
+      .photo-insert{inset:13% 16% 13%;font-size:clamp(29px,4.2vw,62px)}
+    }
   </style>
 </head>
 <body class="invitation-preview-locked">
@@ -79,7 +89,10 @@
             <span class="photo-paper-flap"></span>
             <span class="photo-insert"><span>Nayomi &amp; Manuk</span><small>Sunday · 7 March 2027</small></span>
             <span class="photo-paper-pocket"></span>
-            <img class="photo-paper-cover" src="wedding-envelope-navy.webp" width="1024" height="1536" alt="" fetchpriority="high" draggable="false">
+            <picture>
+              <source media="(min-width: 701px) and (orientation: landscape) and (any-pointer: fine)" srcset="wedding-envelope-desktop.webp">
+              <img class="photo-paper-cover" src="wedding-envelope-navy.webp" width="1024" height="1536" alt="" fetchpriority="high" draggable="false">
+            </picture>
           </span>
           <span class="envelope-label" id="envelope-title">Open envelope</span>
         </button>
