@@ -17,31 +17,88 @@
   <script defer src="gallery.js"></script>
   <style>
     #envelope-intro[hidden]{display:none!important}
-    .envelope-open{appearance:none;position:fixed;inset:0;z-index:8;display:block;width:100%;height:100%;overflow:hidden;isolation:isolate;border:0;padding:0;background:transparent;color:#f7db9b;cursor:pointer;font:inherit;touch-action:manipulation}
-    .envelope-open:focus-visible{outline:2px solid #f7db9b;outline-offset:-12px}
-    .envelope-art{position:absolute;inset:0;display:block;perspective:1000px}
-    .envelope-paper,.envelope-flap,.envelope-pocket,.envelope-card{position:absolute;display:block;inset:0}
-    .envelope-paper{background:radial-gradient(ellipse at 50% 38%,#29476c,#102038 75%);box-shadow:inset 0 0 110px #050f2290}
-    .envelope-paper::after{position:absolute;inset:clamp(11px,2.5vw,30px);content:"";border:1px solid #d5ac5a;box-shadow:0 0 0 3px #111f39,0 0 0 4px #d5ac5a55}
-    .envelope-card{z-index:1;inset:12% max(9%,calc((100vw - 740px)/2)) 8%;display:grid;align-content:start;justify-items:center;padding:12vh 15px 0;border:1px solid #d1a853;border-radius:4px;background:radial-gradient(ellipse at top,#fff9eb,#e9d1a7);color:#73531d;opacity:0;transform:translateY(32%) scale(.93);font:italic clamp(31px,7vw,70px)/1.15 Georgia,serif;box-shadow:0 12px 46px #050c1d77}
-    .envelope-pocket{z-index:2;background:linear-gradient(145deg,#2d4b6b,#0c1d36 65%);clip-path:polygon(0 36%,50% 56%,100% 36%,100% 100%,0 100%)}
-    .envelope-pocket::after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#a47934,#f7dc95,#a47934);clip-path:polygon(0 36%,50% 56%,100% 36%,100% 36.35%,50% 56.35%,0 36.35%)}
-    .envelope-flap{z-index:3;inset:0 0 42%;transform-origin:top;clip-path:polygon(0 0,100% 0,100% 25%,50% 100%,0 25%);background:linear-gradient(100deg,#9d7534,#f7dc95 50%,#9d7534)}
-    .envelope-flap::after{position:absolute;inset:0 0 2px;content:"";background:radial-gradient(ellipse at 50% 0,#3b5b82,#183151 75%);clip-path:inherit}
-    .envelope-seal{position:absolute;z-index:4;top:58%;left:50%;display:grid;place-items:center;width:clamp(75px,15vmin,126px);aspect-ratio:1;border-radius:48% 51% 46% 49% / 50% 47% 52% 46%;transform:translate(-50%,-47%) rotate(-5deg);background:radial-gradient(circle at 37% 27%,#ffe7a8,#d6aa56 60%,#967033);border:1px solid #f1cc7b;box-shadow:inset 0 0 0 5px #bf8c3760,inset 0 0 0 7px #ffe4a48c,0 5px 16px #030812ad}
-    .envelope-seal svg{display:block;width:75%;height:75%;overflow:visible}
-    .envelope-seal svg g{fill:#624114}
-    .envelope-label{position:absolute;z-index:5;left:12px;right:12px;top:calc(58% + clamp(56px,10vmin,85px));display:block;color:#f8dda1;font:600 clamp(.72rem,2.6vmin,.9rem)/1.5 var(--sans),sans-serif;text-transform:uppercase;letter-spacing:.24em;text-shadow:0 2px 8px #050d1d}
-    .envelope-open.is-opening{animation:invite-fade 1.34s ease both}
-    .envelope-open.is-opening .envelope-seal,.envelope-open.is-opening .envelope-label{animation:invite-unseal-mark .3s ease both}
-    .envelope-open.is-opening .envelope-flap{animation:invite-unseal .8s .12s cubic-bezier(.3,0,.24,1) both}
-    .envelope-open.is-opening .envelope-pocket{animation:invite-pocket .95s .28s cubic-bezier(.25,.6,.22,1) both}
-    .envelope-open.is-opening .envelope-card{animation:invite-card .93s .22s cubic-bezier(.18,.62,.26,1) both}
-    @keyframes invite-unseal-mark{to{opacity:0;scale:1.1}}
-    @keyframes invite-unseal{0%{transform:rotateX(0);z-index:3}49%{z-index:3}50%{z-index:0}100%{transform:rotateX(162deg);z-index:0}}
-    @keyframes invite-pocket{to{transform:translateY(60%)}}
-    @keyframes invite-card{to{opacity:1;transform:translateY(-4%) scale(1)}}
-    @keyframes invite-fade{0%,87%{opacity:1}100%{opacity:0}}
+    .envelope-open{
+      --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' opacity='.32' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+      --foil:linear-gradient(115deg,#91703b,#ddbc74 23%,#a67a39 45%,#e7ca89 71%,#98713a);
+      appearance:none;position:fixed;inset:0;z-index:8;display:grid;place-items:center;width:100%;height:100%;height:100dvh;overflow:hidden;
+      isolation:isolate;border:0;padding:16px 12px 46px;color:#f5db9e;cursor:pointer;font:inherit;touch-action:manipulation;
+      background:radial-gradient(ellipse at 50% 44%,#253c55,#101c2d 60%,#070f1d 100%)
+    }
+    .envelope-open:focus-visible{outline:2px solid #f7db9b;outline-offset:-10px}
+    .envelope-art{
+      position:relative;display:block;width:min(92vw,116vh,1120px);width:min(92vw,116dvh,1120px);aspect-ratio:1.65;
+      isolation:isolate;perspective:1250px;border-radius:7px;box-shadow:0 28px 75px #020711c2,0 4px 14px #020710;
+      --edge:clamp(9px,1.45vw,21px);--stamp:clamp(62px,12vw,128px)
+    }
+    .envelope-paper,.envelope-flap,.envelope-pocket,.envelope-card,.envelope-folds,.envelope-frame{position:absolute;display:block;inset:0}
+    .envelope-paper,.envelope-folds{border-radius:inherit;background:radial-gradient(ellipse at 50% 42%,#395675,#192d47 80%)}
+    .envelope-folds{
+      z-index:1;
+      background:linear-gradient(141deg,transparent 49.5%,#070f2275 49.6%,#46628086 50%,transparent 51%) left/50% 100% no-repeat,
+      linear-gradient(219deg,transparent 49.5%,#070f2275 49.6%,#46628086 50%,transparent 51%) right/50% 100% no-repeat;
+    }
+    .envelope-paper::after,.envelope-flap::before,.envelope-pocket::before,.envelope-card::before{
+      position:absolute;inset:0;content:"";background:var(--grain) repeat;background-size:180px;opacity:.52;mix-blend-mode:soft-light;pointer-events:none
+    }
+    .envelope-card{
+      z-index:2;inset:7% 9%;display:grid;align-content:center;justify-items:center;gap:.34em;padding:10px;
+      border:1px solid #94703c;border-radius:3px;outline:2px solid #a98141;outline-offset:-10px;
+      background:radial-gradient(ellipse at 45% 40%,#fff8e6,#efdeb8 85%);color:#614920;
+      opacity:0;transform:translateY(19%) scale(.88);font:italic clamp(23px,4.8vw,57px)/1.15 Georgia,serif;
+      box-shadow:0 11px 35px #050c1d77
+    }
+    .envelope-card small{font:600 clamp(7px,1.17vw,12px)/1.5 var(--sans),sans-serif;letter-spacing:.2em;text-transform:uppercase}
+    .envelope-pocket{
+      z-index:3;border-radius:inherit;clip-path:polygon(0 39%,50% 65%,100% 39%,100% 100%,0 100%);
+      background:linear-gradient(163deg,#385775,#13263e 67%);box-shadow:inset 0 -10px 20px #07122662
+    }
+    .envelope-pocket::after{position:absolute;inset:0;content:"";background:#a78a5c7d;clip-path:polygon(0 39%,50% 65%,100% 39%,100% 39.5%,50% 65.5%,0 39.5%)}
+    .envelope-flap{
+      z-index:4;inset:0 0 34%;border-radius:7px 7px 0 0;transform-origin:top;
+      clip-path:polygon(0 0,100% 0,100% 16%,52% 98%,50% 100%,48% 98%,0 16%);
+      background:linear-gradient(154deg,#466682,#233c59 53%,#15263e);
+      box-shadow:inset 0 3px 8px #6d88a257
+    }
+    .envelope-flap::after{position:absolute;inset:0;content:"";background:var(--foil);clip-path:polygon(0 16%,48% 98%,50% 100%,52% 98%,100% 16%,100% 15.1%,52% 96.9%,50% 98.9%,48% 96.9%,0 15.1%)}
+    .envelope-frame{
+      z-index:5;pointer-events:none;border:1px solid #c8a466;border-radius:inherit;
+      box-shadow:inset 0 0 0 3px #09162a90, inset 0 0 24px #09162a56
+    }
+    .envelope-frame::before,.envelope-frame::after{position:absolute;content:"";pointer-events:none;border-radius:2px}
+    .envelope-frame::before{inset:var(--edge);border:1px solid #e0b96e;box-shadow:0 0 0 1px #0c182384,0 0 0 3px #c69a5638,inset 0 0 0 3px #101d3070,inset 0 0 0 4px #d6ac606c}
+    .envelope-frame::after{
+      inset:calc(var(--edge) + 7px);
+      background:linear-gradient(#d3a96e,#d3a96e) left top/19px 1px no-repeat,linear-gradient(#d3a96e,#d3a96e) left top/1px 19px no-repeat,
+      linear-gradient(#d3a96e,#d3a96e) right top/19px 1px no-repeat,linear-gradient(#d3a96e,#d3a96e) right top/1px 19px no-repeat,
+      linear-gradient(#d3a96e,#d3a96e) left bottom/19px 1px no-repeat,linear-gradient(#d3a96e,#d3a96e) left bottom/1px 19px no-repeat,
+      linear-gradient(#d3a96e,#d3a96e) right bottom/19px 1px no-repeat,linear-gradient(#d3a96e,#d3a96e) right bottom/1px 19px no-repeat;
+    }
+    .envelope-seal{
+      position:absolute;z-index:6;top:65%;left:50%;display:grid;place-items:center;width:var(--stamp);aspect-ratio:1;
+      transform:translate(-50%,-48%) rotate(-7deg);filter:drop-shadow(1px 5px 4px #020610bd)
+    }
+    .envelope-seal .wax-impression{position:absolute;inset:0;display:block;width:100%;height:100%}
+    .envelope-seal svg:not(.wax-impression){position:relative;width:57%;height:57%;overflow:visible;filter:drop-shadow(0 1px 0 #f7d88ab8)}
+    .envelope-seal svg:not(.wax-impression) g{fill:#68401d}
+    .envelope-label{position:absolute;left:12px;right:12px;bottom:max(17px,4vh);color:#f0d594;font:600 .74rem/1.45 var(--sans),sans-serif;text-transform:uppercase;letter-spacing:.2em}
+    .envelope-open.is-opening{animation:vintage-fade 1.55s ease both}
+    .envelope-open.is-opening .envelope-seal{animation:vintage-wax .32s ease both}
+    .envelope-open.is-opening .envelope-label{animation:vintage-detail .28s ease both}
+    .envelope-open.is-opening .envelope-frame{animation:vintage-detail .4s .38s ease both}
+    .envelope-open.is-opening .envelope-flap{animation:vintage-flap .86s .13s cubic-bezier(.32,.02,.24,1) both}
+    .envelope-open.is-opening .envelope-pocket{animation:vintage-pocket 1s .38s cubic-bezier(.22,.68,.24,1) both}
+    .envelope-open.is-opening .envelope-card{animation:vintage-card 1.05s .39s cubic-bezier(.18,.66,.26,1) both}
+    @keyframes vintage-detail{to{opacity:0}}
+    @keyframes vintage-wax{to{opacity:0;transform:translate(-50%,-61%) rotate(11deg) scale(1.13)}}
+    @keyframes vintage-flap{0%{transform:rotateX(0);z-index:4}49%{z-index:4}50%{z-index:1}100%{transform:rotateX(166deg);z-index:1}}
+    @keyframes vintage-pocket{to{transform:translateY(43%);opacity:.18}}
+    @keyframes vintage-card{22%{opacity:1}100%{opacity:1;transform:translateY(-15%) scale(1.18)}}
+    @keyframes vintage-fade{0%,86%{opacity:1}100%{opacity:0}}
+    @media(max-width:600px) and (orientation:portrait){
+      .envelope-art{width:min(92vw,500px);aspect-ratio:1.08}
+      .envelope-label{bottom:auto;top:calc(50% + min(47vw,230px) + 5px)}
+      .envelope-art{--stamp:clamp(69px,20vw,91px)}
+    }
   </style>
 </head>
 <body class="invitation-preview-locked">
@@ -66,10 +123,18 @@
         <button type="button" id="open-envelope" class="envelope-open">
           <span class="envelope-art" aria-hidden="true">
             <span class="envelope-paper"></span>
-            <span class="envelope-card">You’re invited</span>
+            <span class="envelope-folds"></span>
+            <span class="envelope-card"><span>Nayomi &amp; Manuk</span><small>Sunday · 7 March 2027</small></span>
             <span class="envelope-pocket"></span>
             <span class="envelope-flap"></span>
-            <span class="envelope-seal"><svg viewBox="0 0 280 208" aria-hidden="true" focusable="false">
+            <span class="envelope-frame"></span>
+            <span class="envelope-seal"><svg class="wax-impression" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <defs><radialGradient id="antique-wax" cx=".34" cy=".25" r=".74"><stop stop-color="#f1d38a"/><stop offset=".5" stop-color="#bc8747"/><stop offset=".82" stop-color="#9c6335"/><stop offset=".95" stop-color="#d0a060"/><stop offset="1" stop-color="#774822"/></radialGradient><radialGradient id="antique-wax-stamp" cx=".39" cy=".32" r=".72"><stop stop-color="#d8ae65"/><stop offset=".78" stop-color="#ae7940"/><stop offset="1" stop-color="#865529"/></radialGradient></defs>
+              <path d="M25 17C35 12 41 13 48 8c9-6 18-3 24 1 7 4 19 1 26 7 7 7 7 14 13 22 5 8 6 18 3 26-4 8-1 13-5 21-4 8-11 10-16 16-6 7-14 9-23 9-8 0-15 7-24 4-8-2-12-9-19-12C17 98 10 91 10 82c0-7-6-13-5-21 1-8 7-12 8-20 1-9 3-19 12-24Z" fill="url(#antique-wax)" stroke="#694327" stroke-width="1.4"/>
+              <path d="M22 31c6-10 13-12 24-15m37 3q13 2 18 15m-86 34q1 15 9 21m64 10q14-6 19-20" fill="none" stroke="#f2c47e" stroke-width="2" stroke-linecap="round" opacity=".48"/>
+              <path d="M60 24c21-1 38 15 38 36 0 20-16 37-38 37-22 1-38-16-38-37-1-21 17-37 38-36Z" fill="url(#antique-wax-stamp)" stroke="#8a522c" stroke-width="2"/>
+              <path d="M29 54c3-15 15-24 29-25m8 62c13-3 22-11 26-23" fill="none" stroke="#f0c77e" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+            </svg><svg viewBox="0 0 280 208" aria-hidden="true" focusable="false">
       <title></title>
       <defs>
         <linearGradient id="envelope-crest-foil" x2=".94" y2=".3"><stop stop-color="#bc9657"/><stop offset=".3" stop-color="#f3dfaf"/><stop offset=".5" stop-color="#c2a064"/><stop offset=".76" stop-color="#eddaa9"/><stop offset="1" stop-color="#bf9b5d"/></linearGradient>
@@ -116,7 +181,7 @@
               return;
             }
             button.classList.add("is-opening");
-            window.setTimeout(reveal, 1340);
+            window.setTimeout(reveal, 1550);
           });
           entry.hidden = true;
           intro.hidden = false;
