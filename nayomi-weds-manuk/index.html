@@ -28,18 +28,18 @@
     .photo-paper-pocket{z-index:3;clip-path:polygon(1.8% 35.6%,39.6% 62.6%,39.4% 68.8%,44% 71%,56% 71%,59.7% 68%,60% 62.8%,97.8% 35.6%,98.2% 95.4%,1.8% 96%)}
     .photo-insert{position:absolute;z-index:2;inset:16% 7% 16%;display:grid;align-content:center;justify-items:center;gap:.7em;padding:14px;border:1px solid #b38a4f;outline:1px solid #b38a4f6e;outline-offset:-8px;box-shadow:0 9px 33px #020611aa;background:radial-gradient(ellipse at 28% 6%,#253c60,#101d32 77%);color:#efd4a0;font:italic clamp(20px,5.5vw,42px)/1.05 Georgia,serif;opacity:0;transform:translateY(13%) scale(.96)}
     .photo-insert small,.envelope-label{font:600 .72rem/1.45 var(--sans),sans-serif;letter-spacing:.17em;text-transform:uppercase}
-    .envelope-open.is-opening{pointer-events:none;animation:photo-dissolve 1.48s linear both}
-    .is-opening .photo-paper-cover{animation:photo-cover .43s .03s ease-in-out both}
-    .is-opening .photo-paper-flap{animation:photo-flap .77s .14s cubic-bezier(.42,.05,.24,1) both}
-    .is-opening .photo-insert{animation:photo-insert 1.04s .34s cubic-bezier(.16,.71,.25,1) both}
-    .is-opening .photo-paper-pocket{animation:photo-pocket .99s .37s ease both}
+    .envelope-open.is-opening{pointer-events:none;animation:photo-dissolve 1.72s linear both}
+    .is-opening .photo-paper-cover{animation:photo-cover .47s .04s ease-in-out both}
+    .is-opening .photo-paper-flap{animation:photo-flap 1.06s .14s cubic-bezier(.42,.05,.24,1) both}
+    .is-opening .photo-insert{animation:photo-insert 1.08s .44s cubic-bezier(.16,.71,.25,1) both}
+    .is-opening .photo-paper-pocket{animation:photo-pocket .99s .43s ease both}
     .is-opening .envelope-label{animation:photo-cover .22s ease both}
-    #pin-entry.invitation-arriving{animation:photo-pin .56s .88s cubic-bezier(.2,.64,.28,1) both}
+    #pin-entry.invitation-arriving{animation:photo-pin .56s 1.08s cubic-bezier(.2,.64,.28,1) both}
     @keyframes photo-cover{to{opacity:0}}
     @keyframes photo-flap{from{transform:rotateX(0)}to{transform:rotateX(159deg)}}
     @keyframes photo-insert{0%{opacity:0}23%{opacity:1}100%{opacity:1;transform:translateY(-21%) scale(1.05)}}
     @keyframes photo-pocket{0%,24%{opacity:1}to{opacity:0;transform:translateY(10%)}}
-    @keyframes photo-dissolve{0%,62%{opacity:1}100%{opacity:0}}
+    @keyframes photo-dissolve{0%,64%{opacity:1}100%{opacity:0}}
     @keyframes photo-pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
     /* Keep the approved artwork full-bleed in portrait, framed on wider screens. */
@@ -134,7 +134,7 @@
             entry.inert = true;
             entry.hidden = false;
             entry.classList.add("invitation-arriving");
-            window.setTimeout(reveal, 1480);
+            window.setTimeout(reveal, 1720);
           });
           entry.hidden = true;
           intro.hidden = false;
