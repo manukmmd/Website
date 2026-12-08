@@ -1,0 +1,83 @@
+<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111719"><title>Table Level | MMD Custom Designs</title>
+<style>
+:root{color-scheme:dark;--bg:#111719;--tile:#1c2527;--border:#435251;--ink:#f4f9f7;--muted:#b7c6c3;--accent:#c5fb8a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:45rem;padding:1.2rem;margin:auto}header{margin:1rem 0}header a{color:var(--accent);text-decoration:none;font-weight:750;letter-spacing:.12em;font-size:.875rem}h1{font-size:clamp(2.5rem,9vw,4.5rem);letter-spacing:-.065em;line-height:1;margin:.45em 0 .15em}h2{font-size:1.12rem;margin:0 0 .6rem}p{margin:.55rem 0;color:var(--muted)}section,details{border:1px solid var(--border);border-radius:1rem;background:var(--tile);padding:1rem;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}label{display:block;font-size:.9rem}input[type=number]{width:100%;margin-top:.25rem;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:.6rem;padding:.65rem;font:inherit}button{font:inherit;font-weight:700;padding:.6rem .8rem;border:1px solid var(--border);border-radius:.65rem;background:var(--bg);color:var(--ink);min-height:44px;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button.primary{background:var(--accent);color:#14230b}button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}.corner{border:1px solid var(--border);border-radius:.7rem;background:var(--bg);padding:.65rem}.corner strong{display:block;font-size:clamp(1.2rem,5vw,1.9rem);line-height:1.15;margin-top:.25rem}.corner.low{border-color:var(--accent)}.corner.low strong{color:var(--accent)}.axis{text-align:center;font-size:.865rem;letter-spacing:.06em}.headline{font-size:1.2rem;color:var(--ink);font-weight:750}.foot{font-size:.925rem}summary{cursor:pointer;min-height:34px;font-weight:700}[hidden]{display:none!important}
+</style>
+<main><header><a href="/">MMD CUSTOM DESIGNS</a><h1>Table Level</h1><p>Find the low corner. See how many millimetres to raise it.</p></header>
+<section aria-labelledby="setup"><h2 id="setup">1. Measure between the feet</h2><div class="grid"><label>Left to right (mm)<input id="width" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 600"></label><label>Front to back (mm)<input id="depth" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 450"></label></div>
+<p id="placement">Lay the phone screen-up on the tabletop, with its top edge pointing towards the back. Keep it in portrait and make sure it doesn’t rock.</p><div class="actions"><button id="start" class="primary">Start live level</button><button id="demo">Try demo</button><button id="voice" aria-pressed="false">Voice off</button></div><p id="mode" role="status">Live mode needs motion access on your phone.</p></section>
+<section aria-labelledby="readout"><h2 id="readout">2. Check all four corners</h2><p id="hint" class="headline">Ready when you are</p><p class="axis">BACK · PHONE TOP EDGE</p><div id="corners" class="grid"></div><p class="axis">FRONT · PHONE BOTTOM EDGE</p><p class="foot">Adjust one corner at a time and recheck. This estimates the slope of a rigid, flat tabletop; it cannot detect a floating foot, wobble or twist. Check the feet separately. Use a physical level to confirm tight tolerances.</p></section>
+<details><summary>Calibrate on a firm surface</summary><p id="calInfo">Start live mode. Lay the phone flat on a firm surface that’s roughly level. Take reading 1, then rotate it half a turn in the same spot, without flipping it, for reading 2. Return the phone to the layout shown above before measuring.</p><div class="actions"><button id="cal" disabled>Take reading 1</button><button id="reset" disabled>Clear calibration</button></div></details><p class="foot">Measurements stay in your browser.</p></main>
+<script>
+'use strict';
+const names=['Back left','Back right','Front left','Front right'], short=['back left','back right','front left','front right'];
+function shims(sx,sy,w,d){const heights=[-sx*w/2+sy*d/2,sx*w/2+sy*d/2,-sx*w/2-sy*d/2,sx*w/2-sy*d/2];const top=Math.max(...heights);return heights.map(v=>top-v);}
+function correction(a,b){return a.map((v,i)=>(v+b[i])/2);}
+const el=id=>document.getElementById(id);
+let model='idle', bias=[0,0], calibrated=false, first=null, settleUntil=0, samples=[], lastSensor=0, active=false, voice=false, lastVoice='', lastSpeech=0, previousButton=0;
+const mm=(id)=>{let n=Number(el(id).value);return n>0&&n<=20000?n:0;};
+try{let v=JSON.parse(localStorage.getItem('mmd-level-v1'));if(v){if(v.width)el('width').value=v.width;if(v.depth)el('depth').value=v.depth;if(Array.isArray(v.bias)&&v.bias.length===2&&v.bias.every(Number.isFinite)){bias=v.bias;calibrated=true;}}}catch{}
+function save(){try{localStorage.setItem('mmd-level-v1',JSON.stringify({width:mm('width'),depth:mm('depth'),bias:calibrated?bias:null}));}catch{}}
+const tiles=names.map(n=>{const tile=document.createElement('div');tile.className='corner';const label=document.createElement('span'),value=document.createElement('strong');label.textContent=n;value.textContent='—';tile.append(label,value);el('corners').append(tile);return {tile,value};});
+function txt(id,s){const n=el(id);if(n.textContent!==s)n.textContent=s;}
+function speak(s,key){if(!voice||!('speechSynthesis' in window)||lastVoice===key||Date.now()-lastSpeech<3400)return;const u=new SpeechSynthesisUtterance(s);u.lang='en-AU';u.rate=.93;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);lastVoice=key;lastSpeech=Date.now();}
+function render(pair,status){
+ const w=mm('width'),d=mm('depth');
+ let v=pair&&w&&d?shims(pair[0],pair[1],w,d):null;
+ let high=v?Math.max(...v):0, ix=v?v.indexOf(high):-1;
+ tiles.forEach(({tile,value},i)=>{tile.classList.toggle('low',i===ix&&high>=1);value.textContent=v?Math.round(v[i])+' mm':'—';});
+ let message=status||(!w||!d?'Enter both foot spacings':!v?'Waiting for a steady reading':high<1?'Level within 1 mm (estimated)':'Raise '+short[ix]+' about '+Math.round(high)+' mm');
+ txt('hint',message);
+ if(model==='live'&&v&&!status){
+  if(high<1){if(lastVoice!=='level'&&Date.now()-lastSpeech>3400&&voice){try{const C=window.AudioContext||window.webkitAudioContext;if(audio&&C){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=740;g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.18);}}catch{}speak('Level.', 'level');}}
+  else speak('Raise '+short[ix]+' about '+Math.round(high)+' millimetres.',ix+':'+Math.round(high));
+ }
+}
+function stable(){
+ const now=performance.now(), raw=samples.filter(s=>now-s[0]<1000);
+ if(now<settleUntil||raw.length<5||now-raw[0][0]<620||now-raw.at(-1)[0]>380)return null;
+ const a=raw.map(s=>s[1]),b=raw.map(s=>s[2]);
+ if(Math.max(...a)-Math.min(...a)>.004||Math.max(...b)-Math.min(...b)>.004)return null;
+ return [a.reduce((x,y)=>x+y,0)/a.length,b.reduce((x,y)=>x+y,0)/b.length];
+}
+function portrait(){const angle=screen.orientation?.angle??window.orientation;return angle===undefined||angle===0||(first!==null&&Math.abs(angle)===180);}
+function motion(e){
+ if(model!=='live'||!portrait())return;
+ const {x,y,z}=e.accelerationIncludingGravity||{};
+ if(![x,y,z].every(Number.isFinite))return;
+ if(Math.abs(z)<8||Math.abs(Math.hypot(x,y,z)-9.81)>1.1){samples=[];return;}
+ lastSensor=performance.now();samples.push([lastSensor,x/z,y/z]);while(samples.length&&lastSensor-samples[0][0]>1200)samples.shift();
+}
+function update(){
+ if(model==='demo')return render([.006,-.004],null);
+ if(model==='idle')return render(null,'Ready when you are');
+ if(!portrait()){samples=[];el('cal').disabled=true;txt('mode','Turn the phone upright to portrait.');return render(null,'Use portrait');}
+ const s=stable();el('cal').disabled=!s;el('reset').disabled=!first&&!calibrated;
+ if(!lastSensor&&performance.now()-previousButton>3500){txt('mode','No motion readings. Open this page in your phone browser and allow motion access, or try the demo.');return render(null,'No live measurement');}
+ if(!first)txt('mode',calibrated?'Live · calibration applied':'Live · using factory sensor calibration');
+ if(first)return render(null,'Calibration: rotate the phone, then take reading 2');
+ if(!s)return render(null,'Set the phone down and hold the table still');
+ render([s[0]-bias[0],s[1]-bias[1]],null);
+}
+el('start').onclick=async()=>{
+ const D=window.DeviceMotionEvent;
+ if(!D){txt('mode','This browser does not expose motion sensors. Try the demo.');return;}
+ try{if(typeof D.requestPermission==='function'&&await D.requestPermission()!=='granted'){txt('mode','Motion access was not granted. Try the demo or allow motion access in your browser.');return;}}
+ catch{txt('mode','Motion access is unavailable here. Open the link in your phone browser or try the demo.');return;}
+ if(!active){window.addEventListener('devicemotion',motion);active=true;}
+ model='live';first=null;samples=[];lastSensor=0;previousButton=performance.now();settleUntil=previousButton+700;txt('cal','Take reading 1');update();
+};
+el('demo').onclick=()=>{model='demo';first=null;samples=[];el('cal').disabled=true;el('reset').disabled=!calibrated;txt('cal','Take reading 1');if(!mm('width'))el('width').value=600;if(!mm('depth'))el('depth').value=450;txt('mode','Demo · simulated tilt, not a live measurement.');update();};
+el('cal').onclick=()=>{const s=stable();if(!s||model!=='live')return;if(Math.hypot(...s)>.08){txt('calInfo','Use a flatter surface for calibration and try again.');return;}
+ if(!first){first=s;settleUntil=performance.now()+1100;samples=[];txt('cal','Take reading 2');txt('calInfo','Rotate the phone 180° in the same spot; keep it screen-up. Wait until reading 2 becomes available.');}
+ else {if(Math.hypot(s[0]+first[0],s[1]+first[1])>.025){first=null;txt('cal','Take reading 1');txt('calInfo','Those readings do not match a half-turn. Check that the phone sits flat and start again.');return;}
+ bias=correction(first,s);first=null;calibrated=true;save();txt('cal','Take reading 1');txt('calInfo','Calibration saved. Point the top of your phone towards the back of the table before measuring.');samples=[];settleUntil=performance.now()+1800;}
+ update();
+};
+el('reset').onclick=()=>{bias=[0,0];first=null;calibrated=false;save();txt('cal','Take reading 1');txt('calInfo','Calibration cleared. On a firm surface, take reading 1, rotate the phone 180° in the same spot, then take reading 2.');el('reset').disabled=true;update();};
+let audio;
+el('voice').onclick=()=>{if(!('speechSynthesis' in window)){txt('voice','Voice unavailable');el('voice').disabled=true;return;}
+ voice=!voice;el('voice').setAttribute('aria-pressed',String(voice));txt('voice',voice?'Voice on':'Voice off');
+ window.speechSynthesis.cancel();lastVoice='';if(voice){try{const C=window.AudioContext||window.webkitAudioContext;if(C){audio=audio||new C();audio.resume().catch(()=>{});}}catch{}lastSpeech=0;speak('Voice guidance on.','setup');} };
+for(const key of ['width','depth'])el(key).addEventListener('input',()=>{save();update();});
+el('reset').disabled=!calibrated;setInterval(update,260);
+</script></html>
