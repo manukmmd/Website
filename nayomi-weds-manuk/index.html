@@ -137,8 +137,8 @@
     .envelope-open.is-opening .envelope-flap-shadow{animation:vintage-detail .65s .08s ease both}
     .envelope-seal{filter:drop-shadow(1px 2px 1px #01060cb9) drop-shadow(1px 6px 5px #01071191)}
     .envelope-frame{border-color:#ab854e;box-shadow:inset 0 0 0 1px #e3c38645,inset 0 0 13px #0712253d}
-    .envelope-seal svg:not(.wax-impression){width:55%;height:55%;transform:translate(1px,1px);filter:drop-shadow(0 1px .35px #f8d197b3)}
-    .envelope-seal svg:not(.wax-impression) g{fill:#74491f}
+    .envelope-seal svg:not(.wax-impression){width:58%;height:58%;transform:translate(0,1px);filter:drop-shadow(.5px 1px .45px #f4d296bd)}
+    .envelope-seal svg:not(.wax-impression) g{fill:#916239}
   </style>
 </head>
 <body class="invitation-preview-locked">
@@ -180,25 +180,23 @@
             <span class="envelope-frame"></span>
             <span class="envelope-seal"><svg class="wax-impression" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
 <defs>
-<radialGradient id="wax-pool" cx=".33" cy=".22" r=".8"><stop stop-color="#f1cd89"/><stop offset=".32" stop-color="#dbad65"/><stop offset=".63" stop-color="#bf894a"/><stop offset=".87" stop-color="#996237"/><stop offset="1" stop-color="#694021"/></radialGradient>
-<radialGradient id="wax-bed" cx=".45" cy=".34" r=".68"><stop stop-color="#d5a766"/><stop offset=".69" stop-color="#c38f51"/><stop offset=".91" stop-color="#ad753f"/><stop offset="1" stop-color="#77502e"/></radialGradient>
-<linearGradient id="wax-raised-rim" x1=".12" y1=".05" x2=".86" y2=".96"><stop stop-color="#ffdb9c"/><stop offset=".3" stop-color="#d3a164"/><stop offset=".53" stop-color="#8d572d"/><stop offset=".72" stop-color="#b88047"/><stop offset=".9" stop-color="#edbe79"/><stop offset="1" stop-color="#986438"/></linearGradient>
-<radialGradient id="wax-mound" cx=".34" cy=".27" r=".67"><stop stop-color="#ffe0a0" stop-opacity=".65"/><stop offset="1" stop-color="#e7b777" stop-opacity="0"/></radialGradient>
-<clipPath id="wax-silhouette"><path d="M26 16C33 13 38 15 44 10C50 5 57 5 65 9C71 12 76 9 82 12C90 15 92 21 99 22C107 24 110 31 111 39C111 45 116 50 114 58C112 64 116 71 112 78C108 86 104 90 99 96C94 103 85 103 78 106C72 108 68 113 61 113C52 114 47 111 41 110C31 111 25 104 21 98C16 93 10 92 8 85C5 78 8 72 6 66C3 61 5 54 8 48C12 42 10 36 13 29C15 23 22 21 26 16Z"/></clipPath>
-<filter id="wax-matte-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="3" seed="9"/><feColorMatrix type="saturate" values="0"/></filter>
-<filter id="wax-soft-glisten" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="1.45"/></filter>
+<radialGradient id="wax-honey" cx=".33" cy=".24" r=".8"><stop stop-color="#f7db99"/><stop offset=".28" stop-color="#e7c17a"/><stop offset=".61" stop-color="#cc9b54"/><stop offset=".82" stop-color="#a8743d"/><stop offset="1" stop-color="#865431"/></radialGradient>
+<radialGradient id="wax-hollow" cx=".44" cy=".4" r=".64"><stop stop-color="#dbb475"/><stop offset=".7" stop-color="#c89d60"/><stop offset=".92" stop-color="#ba8a4d"/><stop offset="1" stop-color="#8b5c34"/></radialGradient>
+<linearGradient id="wax-surface-soft" x1=".24" y1="0" x2=".7" y2="1"><stop stop-color="#fff0ba" stop-opacity=".85"/><stop offset=".36" stop-color="#e7b96c" stop-opacity=".13"/><stop offset=".69" stop-color="#714329" stop-opacity=".27"/><stop offset="1" stop-color="#f4c67e" stop-opacity=".72"/></linearGradient>
+<clipPath id="wax-soft-silhouette"><path d="M31 14C41 12 47 7 58 8C66 8 71 12 78 11C89 10 98 15 102 24C105 31 105 35 111 41C117 48 115 58 113 65C110 74 114 81 107 89C101 96 93 94 87 101C79 110 70 111 62 110C55 109 52 113 44 111C35 109 30 103 22 100C12 97 9 91 10 83C10 75 5 71 5 62C5 53 11 48 12 41C13 32 12 27 19 21Q24 16 31 14Z"/></clipPath>
+<filter id="wax-edge-light" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="height"/><feSpecularLighting in="height" surfaceScale="6" specularConstant=".66" specularExponent="21" lighting-color="#ffe2a5" result="glint"><fePointLight x="8" y="-30" z="78"/></feSpecularLighting><feComposite in="glint" in2="SourceAlpha" operator="in" result="visible"/><feBlend in="SourceGraphic" in2="visible" mode="screen"/></filter>
+<filter id="wax-fine-grain" x="0" y="0" width="100%" height="100%"><feTurbulence baseFrequency=".66" numOctaves="3" seed="14" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/></filter>
+<filter id="wax-velvet-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
 </defs>
-<path d="M26 16C33 13 38 15 44 10C50 5 57 5 65 9C71 12 76 9 82 12C90 15 92 21 99 22C107 24 110 31 111 39C111 45 116 50 114 58C112 64 116 71 112 78C108 86 104 90 99 96C94 103 85 103 78 106C72 108 68 113 61 113C52 114 47 111 41 110C31 111 25 104 21 98C16 93 10 92 8 85C5 78 8 72 6 66C3 61 5 54 8 48C12 42 10 36 13 29C15 23 22 21 26 16Z" fill="url(#wax-pool)" stroke="#674020" stroke-width="1.3"/>
-<g clip-path="url(#wax-silhouette)">
-<path d="M10 64C16 45 12 25 39 15C56 8 70 18 84 18Q78 27 54 36Q27 50 21 73Z" fill="url(#wax-mound)"/>
-<path d="M22 88Q29 103 44 102Q60 109 74 100Q92 102 102 78" fill="none" stroke="#54321e" stroke-opacity=".37" stroke-width="4" stroke-linecap="round" filter="url(#wax-soft-glisten)"/>
-<path d="M17 39Q13 26 33 20Q39 20 48 14M89 21Q101 27 104 39M10 64Q10 72 14 78M33 104Q47 108 53 107M88 100Q103 94 107 82" fill="none" stroke="#f0c78a" stroke-width="1.7" stroke-opacity=".54" stroke-linecap="round"/>
-<path d="M60 20C82 20 102 36 102 58C102 80 86 99 63 101C40 102 22 86 21 63C20 41 36 22 60 20Z" fill="url(#wax-raised-rim)" stroke="#88552e" stroke-width="1.2"/>
-<path d="M60 26C80 25 96 39 96 59C96 79 82 94 62 95C42 96 28 82 27 63C26 43 40 27 60 26Z" fill="url(#wax-bed)" stroke="#88542d" stroke-width="1.15"/>
-<path d="M30 54Q37 32 59 29M65 94Q89 88 94 68" fill="none" stroke="#f0c78f" stroke-opacity=".58" stroke-width="1" stroke-linecap="round"/>
-<path d="M21 34Q29 21 41 21M83 93Q94 85 98 75" fill="none" stroke="#fee1a8" stroke-opacity=".52" stroke-width="2.2" stroke-linecap="round" filter="url(#wax-soft-glisten)"/>
-<rect x="0" y="0" width="120" height="120" opacity=".11" filter="url(#wax-matte-grain)" style="mix-blend-mode:soft-light"/>
-<path d="M17 48l2 -2M20 73l.7 .8M100 49l1 1M48 102l1.2 .3M77 24l1 .3" stroke="#624226" stroke-opacity=".44" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+<path d="M31 14C41 12 47 7 58 8C66 8 71 12 78 11C89 10 98 15 102 24C105 31 105 35 111 41C117 48 115 58 113 65C110 74 114 81 107 89C101 96 93 94 87 101C79 110 70 111 62 110C55 109 52 113 44 111C35 109 30 103 22 100C12 97 9 91 10 83C10 75 5 71 5 62C5 53 11 48 12 41C13 32 12 27 19 21Q24 16 31 14Z" fill="url(#wax-honey)" stroke="#8c5c36" stroke-width="1" filter="url(#wax-edge-light)"/>
+<g clip-path="url(#wax-soft-silhouette)">
+<path d="M11 61Q15 40 23 27Q34 14 55 15M17 84Q22 96 36 99M49 106Q63 105 69 104M92 25Q99 30 100 36M91 96Q103 88 108 76" fill="none" stroke="url(#wax-surface-soft)" stroke-linecap="round" stroke-width="3.6" filter="url(#wax-velvet-blur)"/>
+<path d="M59 27C77 25 94 35 97 52C100 70 91 87 73 93C56 100 36 92 27 78C17 62 22 45 36 35Q46 28 59 27Z" fill="none" stroke="#704628" stroke-opacity=".32" stroke-width="5.2" filter="url(#wax-velvet-blur)"/>
+<path d="M59 27C77 25 94 35 97 52C100 70 91 87 73 93C56 100 36 92 27 78C17 62 22 45 36 35Q46 28 59 27Z" fill="url(#wax-hollow)"/>
+<path d="M26 55C29 43 39 33 55 31M75 88Q89 83 94 67" fill="none" stroke="#83603b" stroke-opacity=".56" stroke-width="1.6" filter="url(#wax-velvet-blur)"/>
+<path d="M24 67Q29 88 49 92M96 45Q93 35 83 31" fill="none" stroke="#f8d99a" stroke-opacity=".63" stroke-width="1.65" stroke-linecap="round" filter="url(#wax-velvet-blur)"/>
+<path d="M25 21q6-3 14-4M48 13l4-.2M105 45q3 6 3 9M16 88q3 5 8 7M96 92l4-4" fill="none" stroke="#ffdd99" stroke-opacity=".57" stroke-width="1.15" stroke-linecap="round"/>
+<rect width="120" height="120" opacity=".085" filter="url(#wax-fine-grain)" style="mix-blend-mode:soft-light"/>
 </g></svg><svg viewBox="0 0 280 208" aria-hidden="true" focusable="false">
       <title></title>
       <defs>
