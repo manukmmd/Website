@@ -1,16 +1,24 @@
 <!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111719"><title>Table Level | MMD Custom Designs</title>
 <style>
 :root{color-scheme:dark;--bg:#111719;--tile:#1c2527;--border:#435251;--ink:#f4f9f7;--muted:#b7c6c3;--accent:#c5fb8a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:45rem;padding:1.2rem;margin:auto}header{margin:1rem 0}header a{color:var(--accent);text-decoration:none;font-weight:750;letter-spacing:.12em;font-size:.875rem}h1{font-size:clamp(2.5rem,9vw,4.5rem);letter-spacing:-.065em;line-height:1;margin:.45em 0 .15em}h2{font-size:1.12rem;margin:0 0 .6rem}p{margin:.55rem 0;color:var(--muted)}section,details{border:1px solid var(--border);border-radius:1rem;background:var(--tile);padding:1rem;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}label{display:block;font-size:.9rem}input[type=number]{width:100%;margin-top:.25rem;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:.6rem;padding:.65rem;font:inherit}button{font:inherit;font-weight:700;padding:.6rem .8rem;border:1px solid var(--border);border-radius:.65rem;background:var(--bg);color:var(--ink);min-height:44px;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button.primary{background:var(--accent);color:#14230b}button:disabled{opacity:.55;cursor:default}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}.corner{border:1px solid var(--border);border-radius:.7rem;background:var(--bg);padding:.65rem}.corner strong{display:block;font-size:clamp(1.2rem,5vw,1.9rem);line-height:1.15;margin-top:.25rem}.corner.low{border-color:var(--accent)}.corner.low strong{color:var(--accent)}.axis{text-align:center;font-size:.865rem;letter-spacing:.06em}.headline{font-size:1.2rem;color:var(--ink);font-weight:750}.foot{font-size:.925rem}summary{cursor:pointer;min-height:34px;font-weight:700}[hidden]{display:none!important}
+
+.level-map{display:grid;grid-template-columns:minmax(0,1fr) clamp(74px,28vw,148px) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:.45rem;align-items:stretch}
+.level-map .corner{padding:.48rem;min-height:4.2rem;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.level-map .corner span{font-size:.82rem;line-height:1.1}
+.level-map .corner strong{font-size:clamp(.97rem,3.9vw,1.45rem);overflow-wrap:anywhere}
+.level-map .corner:nth-of-type(1){grid-area:1/1}.level-map .corner:nth-of-type(2){grid-area:1/3}.level-map .corner:nth-of-type(3){grid-area:2/1}.level-map .corner:nth-of-type(4){grid-area:2/3}
+.gauge{grid-area:1/2/3/3;align-self:center;position:relative;aspect-ratio:1;border:1px solid var(--border);border-radius:50%;background:linear-gradient(90deg,transparent 49.5%,var(--border) 49.5% 50.5%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,var(--border) 49.5% 50.5%,transparent 50.5%),radial-gradient(circle,transparent 17%,var(--border) 17.5% 18%,transparent 18.5% 32%,var(--border) 32.5% 33%,transparent 33.5%),var(--bg)}
+.ball{position:absolute;top:50%;left:50%;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle at 35% 33%,#f7ffda,var(--accent) 44%,#75ac48 82%);box-shadow:0 0 .65rem #c5fb8a50;transform:translate(-50%,-50%);transition:top .13s linear,left .13s linear}.ball[hidden]{display:none}.ref{margin:.65rem 0;color:var(--muted)}.ref select{margin-left:.3rem;padding:.45rem;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:.4rem;font:inherit;max-width:100%}@media(prefers-reduced-motion:reduce){.ball{transition:none}}
 </style>
 <main><header><a href="/">MMD CUSTOM DESIGNS</a><h1>Table Level</h1><p>Find the low corner. See how many millimetres to raise it.</p></header>
 <section aria-labelledby="setup"><h2 id="setup">1. Measure between the feet</h2><div class="grid"><label>Left to right (mm)<input id="width" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 600"></label><label>Front to back (mm)<input id="depth" type="number" min="1" max="20000" inputmode="decimal" placeholder="e.g. 450"></label></div>
-<p id="placement">Lay the phone screen-up on the tabletop, with its top edge pointing towards the back. Keep it in portrait and make sure it doesn’t rock.</p><div class="actions"><button id="start" class="primary">Start live level</button><button id="demo">Try demo</button><button id="voice" aria-pressed="false">Voice off</button></div><p id="mode" role="status">Live mode needs motion access on your phone.</p></section>
-<section aria-labelledby="readout"><h2 id="readout">2. Check all four corners</h2><p id="hint" class="headline">Ready when you are</p><p class="axis">BACK · PHONE TOP EDGE</p><div id="corners" class="grid"></div><p class="axis">FRONT · PHONE BOTTOM EDGE</p><p class="foot">Adjust one corner at a time and recheck. This estimates the slope of a rigid, flat tabletop; it cannot detect a floating foot, wobble or twist. Check the feet separately. Use a physical level to confirm tight tolerances.</p></section>
+<p id="placement">Lay the phone screen-up on the tabletop, with its top edge pointing towards the back. Keep it in portrait and make sure it doesn’t rock.</p><div class="actions"><button id="start" class="primary">Start live level</button><button id="demo">Try demo</button><button id="voice" aria-pressed="false">Voice off</button></div><p id="mode" role="status">Live mode needs motion access on your phone. Try the demo to see the ball move.</p></section>
+<section aria-labelledby="readout"><h2 id="readout">2. Check all four corners</h2><p id="hint" class="headline">Ready when you are</p><p class="axis">BACK · PHONE TOP EDGE</p><div id="corners" class="level-map"></div><label class="ref">Adjust by <select id="ref"><option value="raise">Raising low corners</option><option value="lower">Lowering high corners</option></select></label><p class="axis">FRONT · PHONE BOTTOM EDGE</p><p class="foot">Adjust one corner at a time and recheck. This estimates the slope of a rigid, flat tabletop; it cannot detect a floating foot, wobble or twist. Check the feet separately. Use a physical level to confirm tight tolerances.</p></section>
 <details><summary>Calibrate on a firm surface</summary><p id="calInfo">Start live mode. Lay the phone flat on a firm surface that’s roughly level. Take reading 1, then rotate it half a turn in the same spot, without flipping it, for reading 2. Return the phone to the layout shown above before measuring.</p><div class="actions"><button id="cal" disabled>Take reading 1</button><button id="reset" disabled>Clear calibration</button></div></details><p class="foot">Measurements stay in your browser.</p></main>
 <script>
 'use strict';
 const names=['Back left','Back right','Front left','Front right'], short=['back left','back right','front left','front right'];
-function shims(sx,sy,w,d){const heights=[-sx*w/2+sy*d/2,sx*w/2+sy*d/2,-sx*w/2-sy*d/2,sx*w/2-sy*d/2];const top=Math.max(...heights);return heights.map(v=>top-v);}
+function shims(sx,sy,w,d,lower=false){const heights=[-sx*w/2+sy*d/2,sx*w/2+sy*d/2,-sx*w/2-sy*d/2,sx*w/2-sy*d/2];const ref=lower?Math.min(...heights):Math.max(...heights);return heights.map(v=>ref-v);}
 function correction(a,b){return a.map((v,i)=>(v+b[i])/2);}
 const el=id=>document.getElementById(id);
 const demoAngles=[[.006,-.004],[-.005,-.004],[.003,.006],[0,0]];
@@ -21,18 +29,30 @@ const mm=(id)=>{let n=Number(el(id).value);return n>0&&n<=20000?n:0;};
 try{let v=JSON.parse(localStorage.getItem('mmd-level-v1'));if(v){if(v.width)el('width').value=v.width;if(v.depth)el('depth').value=v.depth;if(Array.isArray(v.bias)&&v.bias.length===2&&v.bias.every(Number.isFinite)){bias=v.bias;calibrated=true;}}}catch{}
 function save(){try{localStorage.setItem('mmd-level-v1',JSON.stringify({width:mm('width'),depth:mm('depth'),bias:calibrated?bias:null}));}catch{}}
 const tiles=names.map(n=>{const tile=document.createElement('div');tile.className='corner';const label=document.createElement('span'),value=document.createElement('strong');label.textContent=n;value.textContent='—';tile.append(label,value);el('corners').append(tile);return {tile,value};});
+const gauge=document.createElement('figure');
+gauge.style.margin='0';gauge.className='gauge';gauge.setAttribute('aria-hidden','true');
+const ball=document.createElement('span');ball.className='ball';ball.hidden=true;gauge.append(ball);el('corners').append(gauge);
+function aimBall(pair){
+ ball.hidden=!pair;
+ if(!pair)return;
+ const x=pair[0], y=pair[1], gain=1000, k=Math.min(gain,34/(Math.hypot(x,y)||1));
+ ball.style.left=(50+x*k)+'%';ball.style.top=(50-y*k)+'%';
+}
 function txt(id,s){const n=el(id);if(n.textContent!==s)n.textContent=s;}
 function speak(s,key){if(!voice||!('speechSynthesis' in window)||lastVoice===key||Date.now()-lastSpeech<3400)return;const u=new SpeechSynthesisUtterance(s);u.lang='en-AU';u.rate=.93;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);lastVoice=key;lastSpeech=Date.now();}
 function render(pair,status){
  const w=mm('width'),d=mm('depth');
- let v=pair&&w&&d?shims(pair[0],pair[1],w,d):null;
- let high=v?Math.max(...v):0, ix=v?v.indexOf(high):-1;
- tiles.forEach(({tile,value},i)=>{tile.classList.toggle('low',i===ix&&high>=1);value.textContent=v?Math.round(v[i])+' mm':'—';});
- let message=status||(!w||!d?'Enter both foot spacings':!v?'Waiting for a steady reading':high<1?'Near level on this phone':'Raise '+short[ix]+' about '+Math.round(high)+' mm');
+ aimBall(pair);
+ const lower=el('ref').value==='lower', action=lower?'Lower':'Raise';
+ let v=pair&&w&&d?shims(pair[0],pair[1],w,d,lower):null;
+ const amounts=v?v.map(Math.abs):[];
+ let high=v?Math.max(...amounts):0, ix=v?amounts.indexOf(high):-1;
+ tiles.forEach(({tile,value},i)=>{tile.classList.toggle('low',i===ix&&high>=1);const n=v?Math.round(Math.abs(v[i])):0, text=v?(n?action+' '+n+' mm':'0 mm'):'—';if(value.textContent!==text)value.textContent=text;});
+ let message=status||(!w||!d?'Enter both foot spacings':!v?'Waiting for a steady reading':high<1?'Near level on this phone':action+' '+short[ix]+' about '+Math.round(high)+' mm');
  txt('hint',message);
  if(model==='live'&&v&&!status){
   if(high<1){if(lastVoice!=='level'&&Date.now()-lastSpeech>3400&&voice){try{const C=window.AudioContext||window.webkitAudioContext;if(audio&&C){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=740;g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.18);}}catch{}speak('Level.', 'level');}}
-  else speak('Raise '+short[ix]+' about '+Math.round(high)+' millimetres.',ix+':'+Math.round(high));
+  else speak(action+' '+short[ix]+' about '+Math.round(high)+' millimetres.',action+':'+ix+':'+Math.round(high));
  }
 }
 function stable(){
@@ -116,6 +136,7 @@ let audio;
 el('voice').onclick=()=>{if(!('speechSynthesis' in window)){txt('voice','Voice unavailable');el('voice').disabled=true;return;}
  voice=!voice;el('voice').setAttribute('aria-pressed',String(voice));txt('voice',voice?'Voice on':'Voice off');
  window.speechSynthesis.cancel();lastVoice='';if(voice){try{const C=window.AudioContext||window.webkitAudioContext;if(C){audio=audio||new C();audio.resume().catch(()=>{});}}catch{}lastSpeech=0;speak('Voice guidance on.','setup');} };
+el('ref').addEventListener('change',update);
 for(const key of ['width','depth'])el(key).addEventListener('input',()=>{save();update();});
 el('reset').disabled=!calibrated;setInterval(update,260);
 </script></html>
