@@ -117,6 +117,26 @@
     .envelope-frame::before{content:"";inset:var(--edge);border:1px solid #d0aa637c;box-shadow:none}
     .envelope-label{color:#ecd19a}
     .envelope-card{background:radial-gradient(ellipse at 45% 40%,#3b5275,#172b49 85%);color:#f1d699;border-color:#b58c50;outline-color:#c39b5c}
+    .envelope-art{
+      border-radius:5px;
+      box-shadow:0 1px 0 #58708d85,0 3px 0 #101f36,0 5px 1px #081324,0 11px 20px #02071181,0 30px 63px #020711a8
+    }
+    .envelope-paper,.envelope-pocket{
+      background:radial-gradient(ellipse at 19% 4%,#39547750,transparent 55%),linear-gradient(146deg,#263e61,#111f39 80%)
+    }
+    .envelope-paper::after,.envelope-pocket::before,.envelope-flap::before{
+      background-size:148px;opacity:.62
+    }
+    .envelope-flap{
+      background:radial-gradient(ellipse at 27% 5%,#3b567b,#243b5c 61%,#172c4a);
+      box-shadow:inset 0 2px 7px #758eae55,inset 0 -1px 2px #0b1933
+    }
+    .envelope-flap-shadow{
+      position:absolute;inset:0 0 34%;width:100%;height:66%;display:block;z-index:3;overflow:visible;pointer-events:none
+    }
+    .envelope-open.is-opening .envelope-flap-shadow{animation:vintage-detail .65s .08s ease both}
+    .envelope-seal{filter:drop-shadow(1px 2px 1px #01060cb9) drop-shadow(1px 6px 5px #01071191)}
+    .envelope-frame{border-color:#ab854e;box-shadow:inset 0 0 0 1px #e3c38645,inset 0 0 13px #0712253d}
   </style>
 </head>
 <body class="invitation-preview-locked">
@@ -144,7 +164,7 @@
             <span class="envelope-folds"></span>
             <span class="envelope-card"><span>Nayomi &amp; Manuk</span><small>Sunday · 7 March 2027</small></span>
             <span class="envelope-pocket"></span>
-            <span class="envelope-flap"><svg class="flap-botanicals" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <svg class="envelope-flap-shadow" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><filter id="envelope-contact-shadow" x="-8%" y="-30%" width="116%" height="175%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.5 6.5"/></filter></defs><path d="M0 149C124 319 303 501 475 650Q500 673 525 650C696 501 876 319 1000 149" fill="none" stroke="#060d19" stroke-opacity=".70" stroke-width="13" filter="url(#envelope-contact-shadow)"/><path d="M0 147C124 317 303 499 475 648Q500 671 525 648C696 499 876 317 1000 147" fill="none" stroke="#060d19" stroke-opacity=".56" stroke-width="4"/></svg><span class="envelope-flap"><svg class="flap-botanicals" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="ivory-relief-fill" x1=".16" y1="0" x2=".7" y2="1"><stop stop-color="#3b577e"/><stop offset=".31" stop-color="#324d74"/><stop offset=".69" stop-color="#253e63"/><stop offset=".88" stop-color="#2f476e"/><stop offset="1" stop-color="#213857"/></linearGradient>
 <filter id="ivory-floral-press" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feDropShadow dx="-1.7" dy="-1.6" stdDeviation="1.05" flood-color="#91a7cb" flood-opacity=".42"/><feDropShadow dx="2.1" dy="2.8" stdDeviation="2.1" flood-color="#09162d" flood-opacity=".68"/></filter>
