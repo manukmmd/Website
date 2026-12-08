@@ -137,6 +137,8 @@
     .envelope-open.is-opening .envelope-flap-shadow{animation:vintage-detail .65s .08s ease both}
     .envelope-seal{filter:drop-shadow(1px 2px 1px #01060cb9) drop-shadow(1px 6px 5px #01071191)}
     .envelope-frame{border-color:#ab854e;box-shadow:inset 0 0 0 1px #e3c38645,inset 0 0 13px #0712253d}
+    .envelope-seal svg:not(.wax-impression){width:55%;height:55%;transform:translate(1px,1px);filter:drop-shadow(0 1px .35px #f8d197b3)}
+    .envelope-seal svg:not(.wax-impression) g{fill:#74491f}
   </style>
 </head>
 <body class="invitation-preview-locked">
@@ -177,12 +179,27 @@
 </g></svg><svg class="midnight-flap-edge" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><clipPath id="midnight-flap-clip" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.22C.876 .477 .696 .753 .525 .978Q.5 1.014 .475 .978C.304 .753 .124 .477 0 .22Z"/></clipPath></defs><path d="M0 145C124 315 304 497 475 646Q500 669 525 646C696 497 876 315 1000 145" fill="none" stroke="#c7a36a" stroke-opacity=".74" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg></span>
             <span class="envelope-frame"></span>
             <span class="envelope-seal"><svg class="wax-impression" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-              <defs><radialGradient id="antique-wax" cx=".34" cy=".25" r=".74"><stop stop-color="#f1d38a"/><stop offset=".5" stop-color="#bc8747"/><stop offset=".82" stop-color="#9c6335"/><stop offset=".95" stop-color="#d0a060"/><stop offset="1" stop-color="#774822"/></radialGradient><radialGradient id="antique-wax-stamp" cx=".39" cy=".32" r=".72"><stop stop-color="#d8ae65"/><stop offset=".78" stop-color="#ae7940"/><stop offset="1" stop-color="#865529"/></radialGradient></defs>
-              <path d="M25 17C35 12 41 13 48 8c9-6 18-3 24 1 7 4 19 1 26 7 7 7 7 14 13 22 5 8 6 18 3 26-4 8-1 13-5 21-4 8-11 10-16 16-6 7-14 9-23 9-8 0-15 7-24 4-8-2-12-9-19-12C17 98 10 91 10 82c0-7-6-13-5-21 1-8 7-12 8-20 1-9 3-19 12-24Z" fill="url(#antique-wax)" stroke="#694327" stroke-width="1.4"/>
-              <path d="M22 31c6-10 13-12 24-15m37 3q13 2 18 15m-86 34q1 15 9 21m64 10q14-6 19-20" fill="none" stroke="#f2c47e" stroke-width="2" stroke-linecap="round" opacity=".48"/>
-              <path d="M60 24c21-1 38 15 38 36 0 20-16 37-38 37-22 1-38-16-38-37-1-21 17-37 38-36Z" fill="url(#antique-wax-stamp)" stroke="#8a522c" stroke-width="2"/>
-              <path d="M29 54c3-15 15-24 29-25m8 62c13-3 22-11 26-23" fill="none" stroke="#f0c77e" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
-            </svg><svg viewBox="0 0 280 208" aria-hidden="true" focusable="false">
+<defs>
+<radialGradient id="wax-pool" cx=".33" cy=".22" r=".8"><stop stop-color="#f1cd89"/><stop offset=".32" stop-color="#dbad65"/><stop offset=".63" stop-color="#bf894a"/><stop offset=".87" stop-color="#996237"/><stop offset="1" stop-color="#694021"/></radialGradient>
+<radialGradient id="wax-bed" cx=".45" cy=".34" r=".68"><stop stop-color="#d5a766"/><stop offset=".69" stop-color="#c38f51"/><stop offset=".91" stop-color="#ad753f"/><stop offset="1" stop-color="#77502e"/></radialGradient>
+<linearGradient id="wax-raised-rim" x1=".12" y1=".05" x2=".86" y2=".96"><stop stop-color="#ffdb9c"/><stop offset=".3" stop-color="#d3a164"/><stop offset=".53" stop-color="#8d572d"/><stop offset=".72" stop-color="#b88047"/><stop offset=".9" stop-color="#edbe79"/><stop offset="1" stop-color="#986438"/></linearGradient>
+<radialGradient id="wax-mound" cx=".34" cy=".27" r=".67"><stop stop-color="#ffe0a0" stop-opacity=".65"/><stop offset="1" stop-color="#e7b777" stop-opacity="0"/></radialGradient>
+<clipPath id="wax-silhouette"><path d="M26 16C33 13 38 15 44 10C50 5 57 5 65 9C71 12 76 9 82 12C90 15 92 21 99 22C107 24 110 31 111 39C111 45 116 50 114 58C112 64 116 71 112 78C108 86 104 90 99 96C94 103 85 103 78 106C72 108 68 113 61 113C52 114 47 111 41 110C31 111 25 104 21 98C16 93 10 92 8 85C5 78 8 72 6 66C3 61 5 54 8 48C12 42 10 36 13 29C15 23 22 21 26 16Z"/></clipPath>
+<filter id="wax-matte-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="3" seed="9"/><feColorMatrix type="saturate" values="0"/></filter>
+<filter id="wax-soft-glisten" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="1.45"/></filter>
+</defs>
+<path d="M26 16C33 13 38 15 44 10C50 5 57 5 65 9C71 12 76 9 82 12C90 15 92 21 99 22C107 24 110 31 111 39C111 45 116 50 114 58C112 64 116 71 112 78C108 86 104 90 99 96C94 103 85 103 78 106C72 108 68 113 61 113C52 114 47 111 41 110C31 111 25 104 21 98C16 93 10 92 8 85C5 78 8 72 6 66C3 61 5 54 8 48C12 42 10 36 13 29C15 23 22 21 26 16Z" fill="url(#wax-pool)" stroke="#674020" stroke-width="1.3"/>
+<g clip-path="url(#wax-silhouette)">
+<path d="M10 64C16 45 12 25 39 15C56 8 70 18 84 18Q78 27 54 36Q27 50 21 73Z" fill="url(#wax-mound)"/>
+<path d="M22 88Q29 103 44 102Q60 109 74 100Q92 102 102 78" fill="none" stroke="#54321e" stroke-opacity=".37" stroke-width="4" stroke-linecap="round" filter="url(#wax-soft-glisten)"/>
+<path d="M17 39Q13 26 33 20Q39 20 48 14M89 21Q101 27 104 39M10 64Q10 72 14 78M33 104Q47 108 53 107M88 100Q103 94 107 82" fill="none" stroke="#f0c78a" stroke-width="1.7" stroke-opacity=".54" stroke-linecap="round"/>
+<path d="M60 20C82 20 102 36 102 58C102 80 86 99 63 101C40 102 22 86 21 63C20 41 36 22 60 20Z" fill="url(#wax-raised-rim)" stroke="#88552e" stroke-width="1.2"/>
+<path d="M60 26C80 25 96 39 96 59C96 79 82 94 62 95C42 96 28 82 27 63C26 43 40 27 60 26Z" fill="url(#wax-bed)" stroke="#88542d" stroke-width="1.15"/>
+<path d="M30 54Q37 32 59 29M65 94Q89 88 94 68" fill="none" stroke="#f0c78f" stroke-opacity=".58" stroke-width="1" stroke-linecap="round"/>
+<path d="M21 34Q29 21 41 21M83 93Q94 85 98 75" fill="none" stroke="#fee1a8" stroke-opacity=".52" stroke-width="2.2" stroke-linecap="round" filter="url(#wax-soft-glisten)"/>
+<rect x="0" y="0" width="120" height="120" opacity=".11" filter="url(#wax-matte-grain)" style="mix-blend-mode:soft-light"/>
+<path d="M17 48l2 -2M20 73l.7 .8M100 49l1 1M48 102l1.2 .3M77 24l1 .3" stroke="#624226" stroke-opacity=".44" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+</g></svg><svg viewBox="0 0 280 208" aria-hidden="true" focusable="false">
       <title></title>
       <defs>
         <linearGradient id="envelope-crest-foil" x2=".94" y2=".3"><stop stop-color="#bc9657"/><stop offset=".3" stop-color="#f3dfaf"/><stop offset=".5" stop-color="#c2a064"/><stop offset=".76" stop-color="#eddaa9"/><stop offset="1" stop-color="#bf9b5d"/></linearGradient>
