@@ -28,6 +28,7 @@
   const rsvpNote = $("invitation-rsvp-note");
   const choicesBox = $("invited-people-choices");
   const attendeesBox = $("invite-attendees");
+  const plusFields = $("plus-one-fields");
   const rsvpForm = $("wedding-rsvp");
   const previewButton = $("rsvp-submit");
   const previewResult = $("rsvp-preview-result");
@@ -66,6 +67,46 @@
   });
 
   let activeInvitation = null;
+  const isPlusOne = (name) => /\bplus[\s-]+one$/i.test(String(name).trim());
+  const joinPeople = (names) => new Intl.ListFormat("en-AU", {style:"long", type:"conjunction"}).format(names);
+  function partyCopy(invitation) {
+    const slots = invitation.adults.filter(isPlusOne).length;
+    const named = [...invitation.adults.filter(name => !isPlusOne(name)),
+      ...invitation.children.map(child => child.name)];
+    if (!slots) return { title: invitation.title, label: invitation.label,
+      people: [...invitation.adults, ...invitation.children.map(child => child.name)].join(", ") };
+    const guests = slots === 1 ? "one guest" : slots + " guests";
+    const firstNames = named.map(name => String(name).trim().split(/\s+/)[0]);
+    const title = [...firstNames, slots === 1 ? "Guest" : slots + " Guests"].join(" & ");
+    return { title, label: joinPeople([...named, guests]), people: joinPeople([...named, guests]) };
+  }
+
+  const plusInputs = () => [...plusFields.querySelectorAll("input[data-plus-index]")];
+  const slotLabel = (field) => plusInputs().length === 1
+    ? "Plus-one name" : "Plus-one " + field.dataset.plusNumber + " name";
+
+  // The RSVP service validates roster names against the PIN. Keep those IDs
+  // intact and save supplied guest names with the existing private RSVP note.
+  function readPlusNames(message) {
+    const lines = String(message || "").split("\n");
+    const names = new Map();
+    while (/^Plus-one(?: \d+)? name: /.test(lines[0] || "")) {
+      const [, number, name] = lines.shift().match(/^Plus-one(?: (\d+))? name: (.*)$/);
+      names.set(number || "1", name);
+    }
+    if (names.size && lines[0] === "") lines.shift();
+    return { names, message: lines.join("\n") };
+  }
+
+  function receiptNames(reply) {
+    const supplied = readPlusNames(reply.message).names;
+    return reply.names.map(name => {
+      if (!isPlusOne(name)) return name;
+      const index = activeInvitation.adults.indexOf(name);
+      const number = activeInvitation.adults.slice(0, index + 1).filter(isPlusOne).length;
+      return supplied.get(String(number)) || "Your guest";
+    });
+  }
 
   const setSiteInert = (isLocked) => {
     for (const node of document.querySelectorAll("body > .topbar, body > main, body > .site-footer")) {
@@ -91,6 +132,8 @@
     rsvpNote.hidden = true;
     attendeesBox.hidden = true;
     choicesBox.replaceChildren();
+    plusFields.replaceChildren();
+    plusFields.hidden = true;
     previewButton.disabled = true;
     previewResult.hidden = true;
     previewResult.replaceChildren();
@@ -131,11 +174,9 @@
     activeInvitation = invitation;
 
     // Build the welcome entirely with textContent: no HTML generated from names.
-    $("guest-greeting-names").textContent = invitation.title;
-    guestPeople.textContent = "Your invitation is for " + [
-      ...invitation.adults,
-      ...invitation.children.map(child => child.name)
-    ].join(", ") + ".";
+    const party = partyCopy(invitation);
+    $("guest-greeting-names").textContent = party.title;
+    guestPeople.textContent = "Your invitation is for " + party.people + ".";
     showMonogram();
     pinEntry.hidden = true;
     pinWelcome.hidden = false;
@@ -160,19 +201,47 @@
     label.className = "invited-choice";
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = true;
+    const plusOne = type === "adult" && isPlusOne(personName);
+    checkbox.checked = !plusOne;
     checkbox.dataset.type = type;
     checkbox.dataset.index = String(index);
     checkbox.addEventListener("change", syncAttendees);
 
     const text = document.createElement("span");
     const name = document.createElement("strong");
-    name.textContent = personName;
+    name.textContent = plusOne ? "Your guest (plus-one)" : personName;
     const note = document.createElement("small");
     note.textContent = type === "child" ? "Child" : "Adult";
     text.append(name, note);
     label.append(checkbox, text);
     return label;
+  }
+
+  function buildPlusField(index, number, total, value) {
+    const field = document.createElement("div");
+    field.className = "field";
+    field.hidden = true;
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    const required = document.createElement("span");
+    input.id = "plus-one-name-" + number;
+    input.type = "text";
+    input.maxLength = 120;
+    input.placeholder = "First and last name";
+    input.autocomplete = "off";
+    input.dataset.plusIndex = String(index);
+    input.dataset.plusNumber = String(number);
+    input.value = value || "";
+    input.disabled = true;
+    input.addEventListener("input", () => input.setCustomValidity(""));
+    label.htmlFor = input.id;
+    label.textContent = total === 1 ? "Your guest’s full name " : "Guest " + number + "’s full name ";
+    required.className = "required";
+    required.textContent = "*";
+    required.setAttribute("aria-hidden", "true");
+    label.append(required);
+    field.append(label, input);
+    return field;
   }
 
   function getSelectedMembers() {
@@ -209,6 +278,17 @@
       }
     });
     attendeesBox.hidden = attending !== "yes";
+    let visible = false;
+    for (const input of plusInputs()) {
+      const choice = choicesBox.querySelector('input[data-type="adult"][data-index="' + input.dataset.plusIndex + '"]');
+      const show = attending === "yes" && !!choice?.checked;
+      input.closest(".field").hidden = !show;
+      input.disabled = !show;
+      input.required = show;
+      if (!show) input.setCustomValidity("");
+      visible ||= show;
+    }
+    plusFields.hidden = !visible;
     previewResult.hidden = true;
   }
 
@@ -216,7 +296,7 @@
     const status = $("saved-rsvp-status");
     status.hidden = !reply;
     status.textContent = reply
-      ? "You’ve already RSVPed. " + (reply.attending === "yes" ? "Attending: " + reply.names.join(", ") + ". " : "You’ve let us know you can’t attend. ") + "To make a change, update the form above and submit it again."
+      ? "You’ve already RSVPed. " + (reply.attending === "yes" ? "Attending: " + receiptNames(reply).join(", ") + ". " : "You’ve let us know you can’t attend. ") + "To make a change, update the form above and submit it again."
       : "";
     previewButton.textContent = reply ? "Update RSVP by 24 Jan" : "RSVP by 24 Jan";
   }
@@ -227,15 +307,23 @@
     childrenRows.replaceChildren();
     previewResult.replaceChildren();
     $("form-feedback").textContent = "";
-    const party = [
-      ...activeInvitation.adults,
-      ...activeInvitation.children.map(c => c.name)
-    ];
-    invitationTitle.textContent = activeInvitation.title;
-    invitationMembers.textContent = "Included on your invitation: " + party.join(", ");
-    rsvpNote.textContent = "RSVP for " + activeInvitation.label + ".";
+    const party = partyCopy(activeInvitation);
+    const reply = activeInvitation.reply;
+    const savedNote = readPlusNames(reply?.message);
+    invitationTitle.textContent = party.title;
+    invitationMembers.textContent = "Included on your invitation: " + party.people;
+    rsvpNote.textContent = "RSVP for " + party.label + ".";
     choicesBox.replaceChildren();
-    activeInvitation.adults.forEach((name, i) => choicesBox.append(buildChoice(name, "adult", i)));
+    plusFields.replaceChildren();
+    const slotCount = activeInvitation.adults.filter(isPlusOne).length;
+    let slotNumber = 0;
+    activeInvitation.adults.forEach((name, i) => {
+      choicesBox.append(buildChoice(name, "adult", i));
+      if (isPlusOne(name)) {
+        slotNumber++;
+        plusFields.append(buildPlusField(i, slotNumber, slotCount, savedNote.names.get(String(slotNumber))));
+      }
+    });
     activeInvitation.children.forEach((child, i) => choicesBox.append(buildChoice(child.name, "child", i)));
 
     guestName.value = activeInvitation.adults[0] || "";
@@ -256,11 +344,10 @@
     rsvpForm.querySelector('input[name="attending"]')
       ?.dispatchEvent(new Event("change", { bubbles: true }));
     syncAttendees();
-    const reply = activeInvitation.reply;
     if (reply) {
       for (const choice of choicesBox.querySelectorAll("input")) {
         const person = choice.dataset.type === "adult" ? activeInvitation.adults[choice.dataset.index] : activeInvitation.children[choice.dataset.index].name;
-        choice.checked = reply.attending !== "yes" || reply.names.includes(person);
+        choice.checked = reply.attending === "yes" ? reply.names.includes(person) : !isPlusOne(person);
       }
       const radio = [...rsvpForm.elements.attending].find(input => input.value === reply.attending);
       if (radio) {
@@ -268,7 +355,7 @@
         radio.dispatchEvent(new Event("change", { bubbles: true }));
       }
       for (const key of ["dietary_requirements", "allergies", "accessibility_requirements", "song_request", "message"]) {
-        if (rsvpForm.elements[key]) rsvpForm.elements[key].value = reply[key] || "";
+        if (rsvpForm.elements[key]) rsvpForm.elements[key].value = key === "message" ? savedNote.message : reply[key] || "";
       }
     }
     showReceipt(reply);
@@ -345,7 +432,11 @@
       return;
     }
     guestList.required = false;
-    if (!rsvpForm.reportValidity()) return;
+    const namedGuests = attending === "yes" ? plusInputs().filter(input => !input.disabled) : [];
+    for (const input of namedGuests) {
+      input.setCustomValidity(input.value.trim() ? "" : "Enter your guest’s full name, or untick that guest.");
+    }
+    if (!rsvpForm.reportValidity()) { previewResult.hidden = true; return; }
     const childAges = {};
     if (attending === "yes") selected.children.forEach((child,i) => {
       const age = data.get("child_" + (i+1) + "_age");
@@ -354,6 +445,10 @@
     const payload = {action:"rsvp", pin:activePin, attending, names, childAges};
     for (const key of ["dietary_requirements","allergies","accessibility_requirements","song_request","message"])
       payload[key] = data.get(key) || "";
+    if (namedGuests.length) {
+      const lines = namedGuests.map(input => slotLabel(input) + ": " + input.value.trim());
+      payload.message = lines.join("\n") + (payload.message ? "\n\n" + payload.message : "");
+    }
     previewButton.disabled = true;
     switchButton.disabled = true;
     previewResult.textContent = "Sending your RSVP…";
